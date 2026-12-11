@@ -1,0 +1,1 @@
+export default function HashDiff({ value, against, className = '' }: { value: string; against?: string | null; className?: string }) { const mismatch = against !== undefined && against !== null && value !== against; return <code className={`${mismatch ? 'text-rose-300' : 'text-zinc-300'} break-all font-mono text-[11px] ${className}`}>{value}</code>; }

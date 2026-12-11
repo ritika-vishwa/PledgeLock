@@ -1,0 +1,2 @@
+import type { ReactNode } from 'react';
+export default function DataRow({ label, children, mono }: { label: string; children: ReactNode; mono?: boolean }) { return <div className="flex items-center justify-between gap-3 border-b border-zinc-800/60 py-1.5 last:border-0"><dt className="label">{label}</dt><dd className={`${mono ? 'font-mono' : ''} text-right text-xs text-zinc-200`}>{children}</dd></div>; }

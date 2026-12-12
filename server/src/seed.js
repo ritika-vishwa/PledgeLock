@@ -61,7 +61,11 @@ const DEMO_RECEIPTS = [
  * and seeds 5 realistic Indian e-NWRs with sequence-0 MINTED custody events.
  */
 export async function seedDatabase() {
-  await Pledge.syncIndexes();
+  await Promise.all([
+    WarehouseReceipt.syncIndexes(),
+    Pledge.syncIndexes(),
+    CustodyEvent.syncIndexes(),
+  ]);
   await Promise.all([
     WarehouseReceipt.deleteMany({}),
     Pledge.deleteMany({}),

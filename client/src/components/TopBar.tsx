@@ -2,10 +2,12 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Check,
   ChevronDown,
+  LogOut,
   RotateCcw,
   Settings2,
   ShieldCheck,
 } from 'lucide-react';
+import type { SessionUser } from '../utils/auth';
 import { ROLE_OPTIONS } from '../utils/format';
 import type {
   AccentColor,
@@ -25,6 +27,9 @@ interface TopBarProps {
   onDensityChange: (density: DensityMode) => void;
   onReset: () => void;
   resetting: boolean;
+  /** Signed-in user. When set, the demo role switcher is replaced by their identity. */
+  user?: SessionUser | null;
+  onLogout?: () => void;
 }
 
 const NAV_TABS: Array<{ path: WorkspaceRoute; num: string; label: string }> = [
@@ -74,6 +79,8 @@ export default function TopBar({
   onDensityChange,
   onReset,
   resetting,
+  user,
+  onLogout,
 }: TopBarProps) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -135,22 +142,36 @@ export default function TopBar({
             <i /> MONGODB REGISTRY
           </span>
 
-          <label className="role-select">
-            <span className="sr-only">Select actor role</span>
-            <span className={role === 'AUDITOR' ? 'role-dot auditor' : 'role-dot'} />
-            <select
-              value={role}
-              onChange={(e) => onRoleChange(e.target.value as RoleId)}
-              aria-label="Actor role"
-            >
-              {ROLE_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={13} />
-          </label>
+          {user ? (
+            <div className="role-select" title={user.email}>
+              <span className={user.role === 'AUDITOR' ? 'role-dot auditor' : 'role-dot'} />
+              <span style={{ fontSize: 11, padding: '0 6px' }}>{user.lenderName}</span>
+            </div>
+          ) : (
+            <label className="role-select">
+              <span className="sr-only">Select actor role</span>
+              <span className={role === 'AUDITOR' ? 'role-dot auditor' : 'role-dot'} />
+              <select
+                value={role}
+                onChange={(e) => onRoleChange(e.target.value as RoleId)}
+                aria-label="Actor role"
+              >
+                {ROLE_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={13} />
+            </label>
+          )}
+
+          {user && onLogout && (
+            <button type="button" className="reset-button" onClick={onLogout} title="Sign out">
+              <LogOut size={14} />
+              <span>Sign out</span>
+            </button>
+          )}
 
           <div className="settings-wrap" ref={menuRef}>
             <button

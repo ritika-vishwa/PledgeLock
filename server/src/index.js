@@ -1,7 +1,9 @@
 import cors from 'cors';
 import express from 'express';
 import { connectDB } from './config/db.js';
+import { requireAuth } from './middleware/auth.js';
 import { Pledge } from './models/Pledge.js';
+import authRoutes from './routes/authRoutes.js';
 import pledgeRoutes from './routes/pledgeRoutes.js';
 
 try {
@@ -28,7 +30,8 @@ app.get('/health', (_req, res) => {
   });
 });
 
-app.use('/api', pledgeRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api', requireAuth, pledgeRoutes);
 
 app.use((_req, res) => res.status(404).json({ code: 'NOT_FOUND', message: 'Route not found' }));
 

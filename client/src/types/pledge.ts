@@ -16,7 +16,7 @@ export interface Preferences {
   density: DensityMode;
 }
 
-export type WorkspaceRoute = '/' | '/terminal' | '/ledger' | '/registry';
+export type WorkspaceRoute = '/' | '/login' | '/terminal' | '/ledger' | '/registry';
 
 export type ReceiptStatus = 'AVAILABLE' | 'PLEDGED' | 'RELEASED';
 

@@ -12,6 +12,8 @@ import type {
   WarehouseReceipt,
 } from '../types/pledge';
 
+import { clearSession, getToken, type Session } from '../utils/auth';
+
 function resolveApiBaseUrl(): string {
   const raw = import.meta.env.VITE_API_URL?.trim();
   if (!raw) return '/api';
@@ -24,9 +26,74 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-export async function fetchReceipts(): Promise<{ receipts: WarehouseReceipt[]; kpis: Kpis }> {
-  const { data } = await api.get<{ receipts: WarehouseReceipt[]; kpis: Kpis }>('/receipts');
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isWarehouseReceipt(value: unknown): value is WarehouseReceipt {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value.receiptNumber === 'string' &&
+    typeof value.depositorName === 'string' &&
+    typeof value.warehouseId === 'string' &&
+    typeof value.commodity === 'string' &&
+    typeof value.quantityMT === 'number' &&
+    typeof value.valuationINR === 'number' &&
+    typeof value.genesisHash === 'string' &&
+    typeof value.currentHeadHash === 'string' &&
+    ['AVAILABLE', 'PLEDGED', 'RELEASED'].includes(String(value.status))
+  );
+}
+
+function isKpis(value: unknown): value is Kpis {
+  if (!isRecord(value)) return false;
+  return [
+    'totalCollateralLockedINR',
+    'activeLiens',
+    'doublePledgesBlocked',
+    'tamperAttemptsPrevented',
+  ].every((key) => typeof value[key] === 'number' && Number.isFinite(value[key]));
+}
+
+api.interceptors.request.use((config) => {
+  const token = getToken();
+  if (token) config.headers.set('Authorization', `Bearer ${token}`);
+  return config;
+});
+
+api.interceptors.response.use(
+  (res) => res,
+  (err: unknown) => {
+    if (
+      axios.isAxiosError(err) &&
+      err.response?.status === 401 &&
+      !err.config?.url?.includes('/auth/login')
+    ) {
+      clearSession();
+      if (window.location.pathname !== '/login') window.location.assign('/login');
+    }
+    return Promise.reject(err);
+  },
+);
+
+export async function login(email: string, password: string): Promise<Session> {
+  const { data } = await api.post<Session>('/auth/login', { email, password });
   return data;
+}
+
+export async function fetchReceipts(): Promise<{ receipts: WarehouseReceipt[]; kpis: Kpis }> {
+  const { data } = await api.get<unknown>('/receipts');
+  if (
+    !isRecord(data) ||
+    !Array.isArray(data.receipts) ||
+    !data.receipts.every(isWarehouseReceipt) ||
+    !isKpis(data.kpis)
+  ) {
+    throw new Error(
+      'The API returned outdated receipt data. Run `npm run seed` from the server folder to rebuild the demo records; this resets demo receipts, pledges, and custody events.',
+    );
+  }
+  return { receipts: data.receipts, kpis: data.kpis };
 }
 
 export async function submitPledge(payload: PledgeRequest): Promise<PledgeOutcome> {
@@ -111,6 +178,14 @@ export async function fetchAudit(receiptNumber: string): Promise<AuditResponse> 
 export async function resetDemo(): Promise<{ status: string; receipts: number }> {
   const { data } = await api.post<{ status: string; receipts: number }>('/demo/reset');
   return data;
+}
+
+export function errorCode(error: unknown): string {
+  if (axios.isAxiosError(error)) {
+    const body = error.response?.data as { code?: string } | undefined;
+    return body?.code || (error.response ? 'REQUEST_FAILED' : 'NETWORK_ERROR');
+  }
+  return 'REQUEST_FAILED';
 }
 
 export function errorMessage(error: unknown): string {

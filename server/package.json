@@ -4,15 +4,20 @@
   "private": true,
   "type": "module",
   "description": "PledgeLock — real-time double-pledge and tamper detection for warehouse receipts",
-  "engines": { "node": ">=20.6.0" },
+  "engines": {
+    "node": ">=20.6.0"
+  },
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "seed": "node src/seed.js"
+    "seed": "node src/seed.js",
+    "seed:users": "node src/seedUsers.js"
   },
   "dependencies": {
-    "cors": "^2.8.5",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.6",
     "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^8.9.0"
   }
 }

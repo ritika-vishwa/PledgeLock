@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUpRight, ShieldEllipsis } from 'lucide-react';
 import { errorMessage, fetchReceipts, resetDemo } from './api/client';
@@ -5,6 +6,7 @@ import TopBar from './components/TopBar';
 import CustodyLedgerPage from './pages/CustodyLedgerPage';
 import LandingPage from './pages/LandingPage';
 import PledgeTerminalPage from './pages/PledgeTerminalPage';
+import LoginPage from './pages/LoginPage';
 import RegistryPage from './pages/RegistryPage';
 import type {
   AccentColor,
@@ -15,6 +17,14 @@ import type {
   WarehouseReceipt,
   WorkspaceRoute,
 } from './types/pledge';
+import {
+  clearSession,
+  getSession,
+  ROLE_HOME,
+  safeNextPath,
+  saveSession,
+  type Session,
+} from './utils/auth';
 
 const PREFS_KEY = 'pledgelock.preferences.v1';
 const WORKSPACE_ROUTES: WorkspaceRoute[] = ['/terminal', '/ledger', '/registry'];
@@ -44,7 +54,12 @@ function loadPreferences(): Preferences {
 }
 
 function normalizePath(pathname: string): WorkspaceRoute {
-  if (pathname === '/terminal' || pathname === '/ledger' || pathname === '/registry') {
+  if (
+    pathname === '/terminal' ||
+    pathname === '/ledger' ||
+    pathname === '/registry' ||
+    pathname === '/login'
+  ) {
     return pathname;
   }
   return '/';
@@ -70,7 +85,9 @@ export default function App() {
   const [path, setPath] = useState<WorkspaceRoute>(() =>
     normalizePath(window.location.pathname),
   );
-  const [role, setRole] = useState<RoleId>('LENDER_A');
+
+  const [session, setSession] = useState<Session | null>(getSession);
+  const [role, setRole] = useState<RoleId>(() => getSession()?.user.role ?? 'LENDER_A');
   const [prefs, setPrefs] = useState<Preferences>(loadPreferences);
   const [receipts, setReceipts] = useState<WarehouseReceipt[]>([]);
   const [kpis, setKpis] = useState<Kpis>(DEFAULT_KPIS);
@@ -112,7 +129,43 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  const handleLoggedIn = useCallback(
+    (next: Session) => {
+      saveSession(next);
+      setSession(next);
+      setRole(next.user.role);
+      const requested = safeNextPath(new URLSearchParams(window.location.search).get('next'));
+      navigate(requested ?? ROLE_HOME[next.user.role]);
+    },
+    [navigate],
+  );
+
+  const handleLogout = useCallback(() => {
+    clearSession();
+    setSession(null);
+    setRole('LENDER_A');
+    navigate('/login');
+  }, [navigate]);
+
+  // Route guard: workspace pages need a session; /login is pointless once signed in.
+  const needsLogin = path !== '/' && path !== '/login' && !session;
+
+  useEffect(() => {
+    if (needsLogin) {
+      navigate(`/login?next=${encodeURIComponent(path)}`);
+    } else if (path === '/login' && session) {
+      navigate(ROLE_HOME[session.user.role]);
+    }
+  }, [needsLogin, path, session, navigate]);
+
   const refresh = useCallback(async () => {
+    if (!session) {
+      setReceipts([]);
+      setKpis(DEFAULT_KPIS);
+      setLoading(false);
+      return;
+    }
+
     try {
       const data = await fetchReceipts();
       setReceipts(data.receipts);
@@ -123,7 +176,7 @@ export default function App() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [session]);
 
   useEffect(() => {
     void refresh();
@@ -184,6 +237,19 @@ export default function App() {
   const sampleReceipt =
     receipts.find((r) => r.receiptNumber === 'WR-2026-8841') ?? receipts[0];
 
+  if (path === '/login' || needsLogin) {
+    return (
+      <LoginPage
+        onLoggedIn={handleLoggedIn}
+        notice={
+          needsLogin || window.location.search.includes('next=')
+            ? 'Sign in to open the console.'
+            : null
+        }
+      />
+    );
+  }
+
   return (
     <div className={prefs.density === 'compact' ? 'app compact' : 'app'}>
       <TopBar
@@ -196,6 +262,8 @@ export default function App() {
         onDensityChange={(density) => setPrefs((p) => ({ ...p, density }))}
         onReset={() => void handleResetDemo()}
         resetting={resetting}
+        user={session?.user ?? null}
+        onLogout={handleLogout}
       />
 
       {error && (

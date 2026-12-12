@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import pledgeRoutes from './pledgeRoutes.js';
+import authRoutes from './routes/authRoutes.js';
 
 const app = express();
 
@@ -10,7 +11,7 @@ app.use(express.json());
 app.get('/health', (_req, res) => {
   res.status(200).json({ status: 'ok', service: 'pledgelock-server', timestamp: new Date().toISOString() });
 });
-
+app.use('/api/auth', authRoutes);
 app.use('/api', pledgeRoutes);
 
 app.use((_req, res) => res.status(404).json({ error: 'NOT_FOUND' }));

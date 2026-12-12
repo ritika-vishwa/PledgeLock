@@ -2,8 +2,8 @@ import { STATUS_META, cn, type StatusTone } from '../../lib/design';
 
 const TONE_CLASSES: Record<StatusTone, string> = {
   emerald: 'text-accent bg-accent/[0.10]',
-  red: 'text-[#e11d48] dark:text-[#f43f5e] bg-[#f43f5e]/[0.10]',
-  amber: 'text-[#d97706] dark:text-[#f59e0b] bg-[#f59e0b]/[0.12]',
+  red: 'text-[#be123c] dark:text-[#fb7185] bg-[#f43f5e]/[0.12]',
+  amber: 'text-[#b45309] dark:text-[#fbbf24] bg-[#f59e0b]/[0.14]',
   slate: 'text-dim bg-ink/[0.06]',
 };
 

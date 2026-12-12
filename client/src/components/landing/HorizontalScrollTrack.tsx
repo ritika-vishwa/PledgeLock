@@ -43,13 +43,13 @@ const GUARANTEES: readonly GuaranteeCard[] = [
 
 function GuaranteeCardItem({ card }: { card: GuaranteeCard }) {
   return (
-    <article className="flex w-[320px] shrink-0 snap-start flex-col justify-between border border-line bg-surface p-7 transition-colors duration-200 hover:border-[#10B981]/60 sm:w-[380px] lg:w-[420px]">
+    <article className="flex w-[320px] shrink-0 snap-start flex-col justify-between border border-line bg-surface p-7 transition-colors duration-200 hover:border-accent/60 sm:w-[380px] lg:w-[420px]">
       <div>
         <div className="flex items-start justify-between">
-          <span className="font-mono text-4xl font-semibold tracking-tighter text-subtle/50">
+          <span className="font-mono text-4xl font-semibold tracking-tighter text-subtle">
             {card.num}
           </span>
-          <span className="font-mono text-[9px] tracking-[0.08em] text-[#10B981]">
+          <span className="font-mono text-[9px] tracking-[0.08em] text-accent">
             {card.spec}
           </span>
         </div>

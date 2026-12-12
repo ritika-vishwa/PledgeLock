@@ -126,45 +126,45 @@ export function ComparisonSlider() {
           style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-2 border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-rose-400">
+            <span className="inline-flex items-center gap-2 border border-rose-500/40 bg-rose-500/10 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-rose-300">
               <ShieldAlert className="h-3.5 w-3.5" />
               LEGACY PAPER &amp; SILOED LEDGERS
             </span>
-            <span className="font-mono text-[10px] tracking-[0.08em] text-amber-400/90">
+            <span className="font-mono text-[10px] tracking-[0.08em] text-amber-300">
               UNVERIFIED RECONCILIATION
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
             <div className="border border-rose-500/20 bg-[#0D090A] p-4">
-              <div className="font-mono text-[9px] text-zinc-500">ALLOCATION</div>
+              <div className="font-mono text-[9px] text-zinc-400">ALLOCATION</div>
               <div className="mt-1.5 font-mono text-xs font-semibold text-zinc-200 sm:text-sm">
                 3 Banks → 1 Warehouse Receipt
               </div>
             </div>
             <div className="border border-amber-500/25 bg-[#0D090A] p-4">
-              <div className="font-mono text-[9px] text-zinc-500">STATUS</div>
-              <div className="mt-1.5 font-mono text-xs font-semibold text-amber-400 sm:text-sm">
+              <div className="font-mono text-[9px] text-zinc-400">STATUS</div>
+              <div className="mt-1.5 font-mono text-xs font-semibold text-amber-300 sm:text-sm">
                 UNKNOWN
               </div>
             </div>
             <div className="border border-rose-500/20 bg-[#0D090A] p-4">
-              <div className="font-mono text-[9px] text-zinc-500">AUDIT LAG</div>
+              <div className="font-mono text-[9px] text-zinc-400">AUDIT LAG</div>
               <div className="mt-1.5 font-mono text-xs font-semibold text-zinc-200 sm:text-sm">
                 14–30 Days
               </div>
             </div>
             <div className="border border-rose-500/30 bg-[#0D090A] p-4">
-              <div className="font-mono text-[9px] text-zinc-500">RISK PROFILE</div>
-              <div className="mt-1.5 font-mono text-xs font-semibold text-rose-400 sm:text-sm">
+              <div className="font-mono text-[9px] text-zinc-400">RISK PROFILE</div>
+              <div className="mt-1.5 font-mono text-xs font-semibold text-rose-300 sm:text-sm">
                 Silent Double-Pledge
               </div>
             </div>
           </div>
 
-          <div className="flex items-center justify-between font-mono text-[10px] text-zinc-500">
+          <div className="flex items-center justify-between font-mono text-[10px] text-zinc-400">
             <span>DISCONNECTED BANK SPREADSHEETS</span>
-            <span className="text-rose-400">DISCOVERED ONLY AT DEFAULT</span>
+            <span className="text-rose-300">DISCOVERED ONLY AT DEFAULT</span>
           </div>
         </div>
 

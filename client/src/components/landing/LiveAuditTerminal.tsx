@@ -178,7 +178,7 @@ export function LiveAuditTerminal() {
           </div>
 
           {finished && (
-            <div className="pt-3 text-[10px] tracking-[0.08em] text-zinc-500">
+            <div className="pt-3 text-[10px] tracking-[0.08em] text-zinc-400">
               EXIT STATUS 0 · VERIFIED IN 14ms · CRYPTOGRAPHIC PROOF COMPLETE
             </div>
           )}

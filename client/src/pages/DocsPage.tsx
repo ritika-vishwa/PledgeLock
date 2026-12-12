@@ -147,7 +147,7 @@ export default function DocsPage() {
       </header>
 
       <div className="mx-auto grid w-[min(1380px,calc(100%-40px))] grid-cols-1 gap-6 py-10 lg:w-[min(1380px,calc(100%-96px))] lg:grid-cols-12">
-        <aside className="lg:col-span-4">
+        <aside aria-label="API endpoints navigation" className="lg:col-span-4">
           <div className="sticky top-8 border border-line bg-surface p-4">
             <div className="mb-3 font-mono text-[9px] uppercase tracking-[0.09em] text-subtle">
               API ENDPOINTS
@@ -180,7 +180,7 @@ export default function DocsPage() {
           </div>
         </aside>
 
-        <section className="space-y-5 lg:col-span-8">
+        <main className="space-y-5 lg:col-span-8">
           <div className="border border-line bg-surface p-6">
             <div className="flex flex-wrap items-center gap-3">
               <span
@@ -240,7 +240,7 @@ export default function DocsPage() {
                   className="flex flex-col gap-1 border border-line bg-code p-3 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="font-mono text-[11px] text-[#f43f5e]">{err.status}</span>
+                    <span className="font-mono text-[11px] text-[#be123c] dark:text-[#fb7185]">{err.status}</span>
                     <code className="font-mono text-[11px] font-semibold text-ink">
                       {err.code}
                     </code>
@@ -250,7 +250,7 @@ export default function DocsPage() {
               ))}
             </div>
           </div>
-        </section>
+        </main>
       </div>
     </div>
   );

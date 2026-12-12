@@ -158,9 +158,9 @@ export function HeroHashCard() {
             <span className="font-mono text-[9px] tracking-[0.1em] text-subtle">
               RECEIPT FINGERPRINT
             </span>
-            <h3 className="mt-1.5 text-lg font-semibold tracking-tight text-ink">
+            <h2 className="mt-1.5 text-lg font-semibold tracking-tight text-ink">
               Integrity at a glance.
-            </h3>
+            </h2>
           </div>
           <div
             className={`flex h-11 w-11 items-center justify-center border transition-colors duration-250 ${

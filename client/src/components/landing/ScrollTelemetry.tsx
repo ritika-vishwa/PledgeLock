@@ -14,7 +14,7 @@ export function ScrollTelemetry() {
   const formatted = String(percent).padStart(2, '0');
 
   return (
-    <aside
+    <div
       aria-hidden="true"
       className="pointer-events-none fixed top-1/2 right-5 z-40 hidden -translate-y-1/2 flex-col items-center gap-3 xl:flex"
     >
@@ -28,6 +28,6 @@ export function ScrollTelemetry() {
       <span className="mt-1 origin-center rotate-90 font-mono text-[10px] tracking-[0.1em] text-[#10B981] tabular-nums">
         {formatted}%
       </span>
-    </aside>
+    </div>
   );
 }

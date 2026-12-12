@@ -139,7 +139,10 @@ export default function LandingPage() {
             </div>
 
             <div className="flex items-center gap-3 md:gap-4">
-              <nav className="hidden items-center gap-6 text-xs font-semibold text-dim md:flex">
+              <nav
+                aria-label="Primary navigation"
+                className="hidden items-center gap-6 text-xs font-semibold text-dim md:flex"
+              >
                 <a href="#walkthrough" className="transition-colors hover:text-ink">
                   Product
                 </a>
@@ -161,9 +164,12 @@ export default function LandingPage() {
         </header>
 
         {/* Row 2: Sub-Nav Strip */}
-        <div className="border-b border-line bg-subnav/95 backdrop-blur-sm">
+        <nav
+          aria-label="Workspace quick navigation"
+          className="border-b border-line bg-subnav/95 backdrop-blur-sm"
+        >
           <div className="mx-auto flex h-[51px] w-[min(1380px,calc(100%-40px))] items-center justify-between lg:w-[min(1380px,calc(100%-96px))]">
-            <nav className="flex h-full items-stretch gap-7 overflow-x-auto">
+            <div className="flex h-full items-stretch gap-7 overflow-x-auto">
               <Link
                 to="/"
                 className="flex items-center gap-2 border-b border-accent text-xs font-semibold whitespace-nowrap text-ink"
@@ -192,15 +198,16 @@ export default function LandingPage() {
                 <span className="font-mono text-[9px] text-subtle">04</span>
                 Console Login
               </Link>
-            </nav>
+            </div>
 
             <div className="hidden items-center gap-2 font-mono text-[9px] tracking-[0.07em] text-accent sm:flex">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" />
               MONGODB INDEX ENFORCED
             </div>
           </div>
-        </div>
+        </nav>
 
+        <main id="main-content" className="flex-1">
         {/* Hero Section */}
         <section className="relative overflow-hidden">
           <div
@@ -472,6 +479,7 @@ export default function LandingPage() {
 
         {/* Live Registry Event Ticker at End of Page */}
         <AuditMarquee />
+        </main>
 
         {/* Footer */}
         <footer className="mt-auto flex min-h-[65px] flex-col justify-between gap-4 border-t border-line bg-canvas/90 px-5 py-5 text-[10px] text-subtle sm:flex-row sm:items-center lg:px-12">

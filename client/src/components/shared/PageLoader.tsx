@@ -41,11 +41,9 @@ export function PageLoader({ forceShow = false }: { forceShow?: boolean }) {
           }`}
         >
           <img
-            src="/pledgelock-hero.webp"
+            src={isLight ? '/pledgelock-hero-light.webp' : '/pledgelock-hero.webp'}
             alt="PledgeLock loading animation"
-            className={`h-full w-full object-cover ${
-              isLight ? 'invert hue-rotate-180 mix-blend-multiply' : ''
-            }`}
+            className={`h-full w-full object-cover ${isLight ? 'mix-blend-multiply' : ''}`}
           />
         </div>
 

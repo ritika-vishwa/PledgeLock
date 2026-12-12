@@ -76,7 +76,10 @@ function SponsorCard({
 
 export function SponsorStackSection({ demoTarget }: { demoTarget: string }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
   const mobileRef = useRef<HTMLDivElement | null>(null);
+  const [maxShiftPx, setMaxShiftPx] = useState(640);
   const desktopInView = useInView(containerRef, { once: true, amount: 0.15 });
   const mobileInView = useInView(mobileRef, { once: true, amount: 0.2 });
   const isActive = desktopInView || mobileInView;
@@ -172,12 +175,35 @@ export function SponsorStackSection({ demoTarget }: { demoTarget: string }) {
     ? sponsors[0].typingLine
     : sponsors[lineIndex].typingLine.slice(0, charCount);
 
+  // Measure exact horizontal overflow so the 5th card (Graphify) never clips on any viewport
+  useEffect(() => {
+    const viewportEl = viewportRef.current;
+    const trackEl = trackRef.current;
+    if (!viewportEl || !trackEl) return;
+
+    const updateBounds = () => {
+      const overflow = Math.max(0, trackEl.scrollWidth - viewportEl.clientWidth);
+      setMaxShiftPx(overflow);
+    };
+
+    updateBounds();
+    const ro = new ResizeObserver(updateBounds);
+    ro.observe(viewportEl);
+    ro.observe(trackEl);
+    window.addEventListener('resize', updateBounds);
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', updateBounds);
+    };
+  }, []);
+
   // Desktop vertical-to-horizontal scroll-slide animation
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end end'],
   });
-  const rawX = useTransform(scrollYProgress, [0, 1], ['0%', '-42%']);
+  const rawX = useTransform(scrollYProgress, [0, 1], [0, -maxShiftPx]);
   const smoothX = useSpring(rawX, { stiffness: 120, damping: 24 });
 
   const typingReadoutBar = (
@@ -234,10 +260,11 @@ export function SponsorStackSection({ demoTarget }: { demoTarget: string }) {
             </div>
           </div>
 
-          <div className="mt-9 pl-[max(48px,calc((100vw-1380px)/2+48px))]">
+          <div ref={viewportRef} className="mt-9 w-full overflow-hidden">
             <motion.div
-              style={{ x: reducedMotion ? '0%' : smoothX }}
-              className="flex gap-5 will-change-transform"
+              ref={trackRef}
+              style={{ x: reducedMotion ? 0 : smoothX }}
+              className="flex w-max gap-5 pr-16 pl-[max(48px,calc((100vw-1380px)/2+48px))] xl:pr-24 will-change-transform"
             >
               {sponsors.map((item, idx) => (
                 <SponsorCard

@@ -23,13 +23,41 @@
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/React-19-047857?style=for-the-badge&logo=react&logoColor=047857&labelColor=F1F5F9" alt="React 19" />
-  <img src="https://img.shields.io/badge/TypeScript-Strict-047857?style=for-the-badge&logo=typescript&logoColor=047857&labelColor=F1F5F9" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Vite-6-047857?style=for-the-badge&logo=vite&logoColor=047857&labelColor=F1F5F9" alt="Vite" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-047857?style=for-the-badge&logo=tailwindcss&logoColor=047857&labelColor=F1F5F9" alt="Tailwind CSS v4" />
-  <img src="https://img.shields.io/badge/Node.js_%2B_Express-ESM-047857?style=for-the-badge&logo=nodedotjs&logoColor=047857&labelColor=F1F5F9" alt="Node.js Express" />
-  <img src="https://img.shields.io/badge/MongoDB_Atlas-Partial_Unique_Index-047857?style=for-the-badge&logo=mongodb&logoColor=047857&labelColor=F1F5F9" alt="MongoDB Atlas" />
-  <img src="https://img.shields.io/badge/Crypto-SHA256_%2B_Ed25519-047857?style=for-the-badge&logo=letsencrypt&logoColor=047857&labelColor=F1F5F9" alt="SHA-256 and Ed25519" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/React-19-065F46?style=for-the-badge&logo=react&logoColor=10B981&labelColor=18181B" />
+    <source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/React-19-047857?style=for-the-badge&logo=react&logoColor=047857&labelColor=F1F5F9" />
+    <img src="https://img.shields.io/badge/React-19-047857?style=for-the-badge&logo=react&logoColor=047857&labelColor=F1F5F9" alt="React 19" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/TypeScript-Strict-065F46?style=for-the-badge&logo=typescript&logoColor=10B981&labelColor=18181B" />
+    <source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/TypeScript-Strict-047857?style=for-the-badge&logo=typescript&logoColor=047857&labelColor=F1F5F9" />
+    <img src="https://img.shields.io/badge/TypeScript-Strict-047857?style=for-the-badge&logo=typescript&logoColor=047857&labelColor=F1F5F9" alt="TypeScript" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Vite-6-065F46?style=for-the-badge&logo=vite&logoColor=10B981&labelColor=18181B" />
+    <source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/Vite-6-047857?style=for-the-badge&logo=vite&logoColor=047857&labelColor=F1F5F9" />
+    <img src="https://img.shields.io/badge/Vite-6-047857?style=for-the-badge&logo=vite&logoColor=047857&labelColor=F1F5F9" alt="Vite" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Tailwind_CSS-v4-065F46?style=for-the-badge&logo=tailwindcss&logoColor=10B981&labelColor=18181B" />
+    <source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/Tailwind_CSS-v4-047857?style=for-the-badge&logo=tailwindcss&logoColor=047857&labelColor=F1F5F9" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS-v4-047857?style=for-the-badge&logo=tailwindcss&logoColor=047857&labelColor=F1F5F9" alt="Tailwind CSS v4" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Node.js_%2B_Express-ESM-065F46?style=for-the-badge&logo=nodedotjs&logoColor=10B981&labelColor=18181B" />
+    <source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/Node.js_%2B_Express-ESM-047857?style=for-the-badge&logo=nodedotjs&logoColor=047857&labelColor=F1F5F9" />
+    <img src="https://img.shields.io/badge/Node.js_%2B_Express-ESM-047857?style=for-the-badge&logo=nodedotjs&logoColor=047857&labelColor=F1F5F9" alt="Node.js Express" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/MongoDB_Atlas-Partial_Unique_Index-065F46?style=for-the-badge&logo=mongodb&logoColor=10B981&labelColor=18181B" />
+    <source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/MongoDB_Atlas-Partial_Unique_Index-047857?style=for-the-badge&logo=mongodb&logoColor=047857&labelColor=F1F5F9" />
+    <img src="https://img.shields.io/badge/MongoDB_Atlas-Partial_Unique_Index-047857?style=for-the-badge&logo=mongodb&logoColor=047857&labelColor=F1F5F9" alt="MongoDB Atlas" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Crypto-SHA256_%2B_Ed25519-065F46?style=for-the-badge&logo=letsencrypt&logoColor=10B981&labelColor=18181B" />
+    <source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/Crypto-SHA256_%2B_Ed25519-047857?style=for-the-badge&logo=letsencrypt&logoColor=047857&labelColor=F1F5F9" />
+    <img src="https://img.shields.io/badge/Crypto-SHA256_%2B_Ed25519-047857?style=for-the-badge&logo=letsencrypt&logoColor=047857&labelColor=F1F5F9" alt="SHA-256 and Ed25519" />
+  </picture>
 </p>
 
 <p>
@@ -43,7 +71,11 @@
 
 <br />
 
-<img src="./client/public/pledgelock-hero.webp" alt="PledgeLock Registry Motion Preview" width="880" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./client/public/pledgelock-hero.webp" />
+  <source media="(prefers-color-scheme: light)" srcset="./client/public/pledgelock-hero-light.webp" />
+  <img src="./client/public/pledgelock-hero-light.webp" alt="PledgeLock Registry Motion Preview" width="880" />
+</picture>
 
 </div>
 
@@ -214,7 +246,7 @@ PledgeLock/
 │   ├── public/
 │   │   ├── charts/                  # Served Adaption AI dataset charts
 │   │   ├── verify-proofpack.js      # Zero-dependency offline CLI verifier
-│   │   ├── pledgelock-hero.webp     # Animated landing showcase preview
+│   │   ├── pledgelock-hero*.webp    # Dark & light mode motion previews
 │   │   └── pledgelock-logo*.jpg     # Dark & light mode brand emblems
 │   └── src/
 │       ├── components/

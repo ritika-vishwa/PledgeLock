@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 
 interface GuaranteeCard {
@@ -69,14 +69,38 @@ function GuaranteeCardItem({ card }: { card: GuaranteeCard }) {
 
 export function HorizontalScrollTrack() {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [maxShiftPx, setMaxShiftPx] = useState(820);
   const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const viewportEl = viewportRef.current;
+    const trackEl = trackRef.current;
+    if (!viewportEl || !trackEl) return;
+
+    const updateBounds = () => {
+      setMaxShiftPx(Math.max(0, trackEl.scrollWidth - viewportEl.clientWidth));
+    };
+
+    updateBounds();
+    const ro = new ResizeObserver(updateBounds);
+    ro.observe(viewportEl);
+    ro.observe(trackEl);
+    window.addEventListener('resize', updateBounds);
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', updateBounds);
+    };
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end end'],
   });
 
-  const rawX = useTransform(scrollYProgress, [0, 1], ['0%', '-62%']);
+  const rawX = useTransform(scrollYProgress, [0, 1], [0, -maxShiftPx]);
   const smoothX = useSpring(rawX, { stiffness: 120, damping: 24 });
 
   return (
@@ -110,10 +134,11 @@ export function HorizontalScrollTrack() {
             </div>
           </div>
 
-          <div className="mt-10 pl-[max(48px,calc((100vw-1380px)/2+48px))]">
+          <div ref={viewportRef} className="mt-10 w-full overflow-hidden">
             <motion.div
-              style={{ x: reducedMotion ? '0%' : smoothX }}
-              className="flex gap-6 will-change-transform"
+              ref={trackRef}
+              style={{ x: reducedMotion ? 0 : smoothX }}
+              className="flex w-max gap-6 pr-16 pl-[max(48px,calc((100vw-1380px)/2+48px))] xl:pr-24 will-change-transform"
             >
               {GUARANTEES.map((card) => (
                 <GuaranteeCardItem key={card.num} card={card} />

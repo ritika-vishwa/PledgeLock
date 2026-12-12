@@ -22,12 +22,10 @@ export function AmbientBackground() {
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-canvas"
     >
       <img
-        src="/pledgelock-hero.webp"
+        src={isLight ? '/pledgelock-hero-light.webp' : '/pledgelock-hero.webp'}
         alt=""
         className={`h-full w-full object-cover transition-all duration-300 ${
-          isLight
-            ? 'opacity-45 invert hue-rotate-180 mix-blend-multiply'
-            : 'opacity-65 mix-blend-screen'
+          isLight ? 'opacity-55 mix-blend-multiply' : 'opacity-65 mix-blend-screen'
         }`}
       />
 

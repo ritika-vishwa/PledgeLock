@@ -12,7 +12,12 @@ try {
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_ORIGIN?.split(',') ?? true }));
+const allowedOrigins = process.env.CLIENT_ORIGIN
+  ?.split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+app.use(cors({ origin: allowedOrigins?.length ? allowedOrigins : true }));
 app.use(express.json());
 
 app.get('/health', (_req, res) => {

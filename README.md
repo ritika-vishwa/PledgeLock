@@ -1,94 +1,78 @@
 # PledgeLock
 
-> Real-time double-pledge and tamper detection for warehouse receipts — enforced by a MongoDB unique index, not paperwork. React + Node + MongoDB.
+> Real-time double-pledge and tamper detection for warehouse receipts — enforced by a MongoDB partial unique index and ed25519 cryptography, not paperwork.
 
-PledgeLock is a collateral pledge registry that blocks two fraud vectors in real time: pledging the same warehouse receipt to multiple lenders (stopped by a partial unique index) and pledging a receipt whose fields were altered after issuance (stopped by SHA-256 fingerprint verification). Hash-linked custody chain included.
-
-**GitHub Topics:** `mongodb` `express` `react` `fintech` `fraud-detection` `warehouse-receipts` `hackodisha`
+PledgeLock is a warehouse-receipt collateral pledge registry that blocks two fraud vectors:
+1. **Double-pledge:** Pledging the same warehouse receipt to two lenders simultaneously — enforced at the MongoDB storage engine level via a partial unique index on `receiptFingerprint` where `status` is in-flight or active (`["requested", "custody_confirmed", "verified", "active"]`).
+2. **Tampering:** Altering receipt fields after issuance — enforced by recomputing the canonical SHA-256 fingerprint and verifying the warehouse `ed25519` signature before any pledge commits.
 
 ---
 
-## Deterministic Fraud Gates
+## Tech Stack
+- **Frontend:** React 19, Vite, TypeScript, Tailwind CSS v4, TanStack Query, React Router, Recharts, Lucide Icons
+- **Backend:** Node.js, Express, TypeScript, Mongoose, JWT (`httpOnly` cookies), bcrypt, Node `node:crypto` (`ed25519` + `sha256`)
+- **Package Manager:** `npm`
 
-### 1. Vector 1 — Post-Issuance Field Tampering (`422 INTEGRITY_HASH_MISMATCH`)
-Every e-NWR (electronic Negotiable Warehouse Receipt) is anchored at issuance by a canonical SHA-256 **Genesis Hash** computed over strictly alphabetical keys:
+---
 
-```js
-JSON.stringify({
-  commodity: String(commodity).trim(),
-  quantityMT: Number(quantityMT),
-  receiptNumber: String(receiptNumber).trim(),
-  warehouseId: String(warehouseId).trim(),
-})
-```
+## Seeded Demo Accounts
+Password for all demo accounts: `demo1234`
 
-- **Frontend parity:** `client/src/utils/browserHash.ts` uses the Web Crypto API (`crypto.subtle.digest('SHA-256', ...)`) to compute the byte-identical hash on every keystroke.
-- **Server gate:** `POST /api/receipts/pledge` recomputes `computeGenesisHash` in `server/src/utils/hashUtils.js`. Any mismatch logs a `TAMPER_DETECTED` block to the custody chain and rejects the pledge with HTTP `422` (`INTEGRITY_HASH_MISMATCH`) plus an exact `fieldDiff` breakdown.
+| Role | Email | Landing Route | Capabilities |
+| :--- | :--- | :--- | :--- |
+| `lender` (Maker) | `lender@demo.com` | `/dashboard` | Request pledges, manage portfolio, release active liens |
+| `lender` (Checker) | `checker@demo.com` | `/dashboard` | 4-eyes second-lender verification (`Step 3`) & disbursement |
+| `warehouse` | `warehouse@demo.com` | `/warehouse` | Issue ed25519-signed e-NWRs, confirm physical custody, rotate keys |
+| `auditor` | `auditor@demo.com` | `/audit` | Inspect chain health, filter fraud flags, export Proof Packs |
 
-### 2. Vector 2 — Multi-Lender Double-Pledging (`409 DOUBLE_PLEDGE_DETECTED`)
-Rather than relying on application-level read-then-write checks that can race under concurrent requests, `server/src/models/Pledge.js` enforces uniqueness at the **MongoDB storage engine level** with a partial unique index:
-
-```js
-pledgeSchema.index(
-  { receiptNumber: 1 },
-  { unique: true, partialFilterExpression: { status: 'ACTIVE' } }
-);
-```
-
-- Attempting to insert a second `ACTIVE` pledge for the same `receiptNumber` throws MongoDB duplicate key error `E11000`.
-- The server catches `err.code === 11000`, records a `DOUBLE_PLEDGE_BLOCKED` custody event, and returns HTTP `409` (`DOUBLE_PLEDGE_DETECTED`, `enforcedBy: "MONGODB_PARTIAL_UNIQUE_INDEX (E11000)"`) alongside the existing active lender's details.
-- Because the unique index is **partial** (`status: 'ACTIVE'`), releasing a lien via `POST /api/receipts/:receiptNumber/release` transitions the pledge to `RELEASED` while preserving full audit history and allowing the receipt to be cleanly re-pledged.
-
-### 3. Hash-Linked Custody Chain
-Every lifecycle event (`MINTED`, `PLEDGE_APPROVED`, `DOUBLE_PLEDGE_BLOCKED`, `TAMPER_DETECTED`, `PLEDGE_RELEASED`) is persisted in `CustodyEvent` with a unique `(receiptNumber, sequence)` index and linked cryptographically:
-
-```text
-eventHash = SHA-256(canonicalStringify({ eventType, payloadSnapshot, previousHash, sequence }))
-```
-
-`GET /api/receipts/:receiptNumber/audit` runs `verifyCustodyChain(events)` to re-hash every block from `sequence: 0` and verify `event.previousHash === prev.eventHash`.
+You can also register new accounts from the **Create Account** tab on `/login` (`POST /api/auth/register`).
 
 ---
 
 ## Local Setup
 
-### Prerequisites
-- Node.js `>= 20.6.0` (uses native `process.loadEnvFile`)
-- MongoDB Atlas or local MongoDB instance
+### 1. Install Dependencies
+```bash
+cd server && npm install
+cd ../client && npm install
+```
 
-### 1. Configure Backend (`server/`)
-Set `MONGO_URI` in `server/.env`:
+### 2. Configure Backend (`server/.env`)
 ```env
 MONGO_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/pledgelock
 PORT=5000
 CLIENT_ORIGIN=http://localhost:5173
 ```
 
-Install dependencies, sync indexes & seed the 5 sample Indian e-NWRs (including `WR-2026-8841`), and start the API server:
+### 3. Seed & Run
 ```bash
-cd server
-npm install
-npm run seed
-npm run dev
+# Seed 4 users, 6 receipts, 4 pledges, 2 flag events, and ed25519 keypair
+cd server && npm run seed
+
+# Start backend (:5000) and frontend (:5173) in separate terminals
+cd server && npm run dev
+cd client && npm run dev
 ```
 
-### 2. Start Frontend (`client/`)
+### 4. Build All Workspaces
 ```bash
-cd client
-npm install
-npm run dev
+# From repo root:
+npm run build
 ```
-Open `http://localhost:5173`. Vite proxies `/api/*` requests to `http://localhost:5000`.
 
 ---
 
-## API Endpoints
+## Offline Proof Pack Verification (CLI)
+From any Receipt Detail page (`/receipts/:id`) or the Auditor Console (`/audit`), export a self-verifying `proofpack-<receiptNo>.json` bundle and verify it offline with zero external dependencies:
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/health` | Service health check |
-| `GET` | `/api/receipts` | List all receipts enriched with active liens + aggregate KPIs |
-| `POST` | `/api/receipts/pledge` | Execute SHA-256 tamper check (`422`), partial unique index lock (`409`), or issue Lien Certificate (`200`) |
-| `POST` | `/api/receipts/:receiptNumber/release` | Mark `ACTIVE` pledge as `RELEASED`, restore receipt to `AVAILABLE`, and append `PLEDGE_RELEASED` |
-| `GET` | `/api/receipts/:receiptNumber/audit` | Return receipt, pledge history, ordered custody events, and live `verifyCustodyChain()` verification |
-| `POST` | `/api/demo/reset` | Clear collections, sync indexes, and re-seed all 5 demo e-NWRs |
+```bash
+node client/public/verify-proofpack.js proofpack-WR-1042.json
+```
+
+It independently recomputes the canonical SHA-256 fingerprint, verifies the `ed25519` signature against the embedded SPKI public key, and validates every hash link in `custody_chain` from genesis.
+
+---
+
+## Routes
+- **Public:** `/` (Landing), `/login` (Role cards + Sign In / Sign Up), `/verify` (Public registry check, rate-limited 10 req/min/IP), `/docs` (API portal)
+- **Authenticated:** `/dashboard`, `/receipts`, `/receipts/:id`, `/pledges/new`, `/pledges/:id`, `/warehouse`, `/audit`, `/settings`

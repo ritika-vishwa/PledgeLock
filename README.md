@@ -112,7 +112,7 @@ CLIENT_ORIGIN=http://localhost:5173
 
 ### 3. Seed & Run
 ```bash
-# Seed 4 users, 6 receipts, 4 pledges, 2 flag events, and ed25519 keypair
+# Seed 4 users, 42 receipts (6 core + 36 Indian agri dataset), 26 pledges, 10 flag events, and ed25519 keypair
 cd server && npm run seed
 
 # Start backend (:5000) and frontend (:5173) in separate terminals
@@ -136,6 +136,18 @@ node client/public/verify-proofpack.js proofpack-WR-1042.json
 ```
 
 It independently recomputes the canonical SHA-256 fingerprint, verifies the `ed25519` signature against the embedded SPKI public key, and validates every hash link in `custody_chain` from genesis.
+
+---
+
+## Dataset & Fraud Simulation Benchmarks
+
+PledgeLock seeds a 36-receipt synthetic Indian agricultural warehouse fraud dataset (`WR-2026-0001` through `WR-2026-0036` in [`server/src/data/receipts.json`](./server/src/data/receipts.json)) generated with Adaption AI across 7 states (`Punjab`, `Haryana`, `Madhya Pradesh`, `Jharkhand`, `Odisha`, `Maharashtra`, `Uttar Pradesh`) and 8 commodities (`12 CLEAN_PLEDGE`, `10 DOUBLE_PLEDGE_ATTACK`, `8 QUANTITY_TAMPER_ATTACK`, `6 RELEASE_AND_REPLEDGE`):
+
+| Fraud Exposure & Scenario Distribution | Tampered Quantity Deltas & Bank Risk |
+| :---: | :---: |
+| ![Requested loan exposure by test scenario](./docs/charts/Requested%20loan%20exposure%20by%20test%20scenario.png) | ![Original and altered quantities in tampered warehouse receipts](./docs/charts/Original%20and%20altered%20quantities%20in%20tampered%20warehouse%20receipts.jpeg) |
+| ![Requested loan value in attack scenarios by lender](./docs/charts/Requested%20loan%20value%20in%20attack%20scenarios%20by%20lender.png) | ![Requested loan amounts by receipt group](./docs/charts/Requested%20loan%20amounts%20by%20receipt%20group.png) |
+| ![Commodity shares of stored agricultural stocks by state](./docs/charts/Commodity%20shares%20of%20stored%20agricultural%20stocks%20by%20state.png) | ![Declared value per metric tonne by commodity](./docs/charts/Declared%20value%20per%20metric%20tonne%20by%20commodity.png) |
 
 ---
 

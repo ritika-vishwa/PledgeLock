@@ -2,9 +2,13 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
+  BarChart3,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Download,
   Eye,
+  Maximize2,
   ShieldAlert,
   XCircle,
 } from 'lucide-react';
@@ -24,6 +28,65 @@ import { api, toApiError } from '../lib/api';
 import { cn, formatDateTime } from '../lib/design';
 import type { FlagEventRecord } from '../types/api';
 
+interface BenchmarkChart {
+  id: string;
+  src: string;
+  title: string;
+  category: string;
+  caption: string;
+}
+
+const DATASET_CHARTS: readonly BenchmarkChart[] = [
+  {
+    id: 'loan-exposure-scenario',
+    src: '/charts/loan-exposure-by-scenario.png',
+    title: 'Requested loan exposure by test scenario',
+    category: 'SCENARIO EXPOSURE',
+    caption:
+      'Clean pledges (~₹205M) and double-pledge attacks (~₹195M) carry comparable credit volume across the 36-receipt benchmark.',
+  },
+  {
+    id: 'attack-share-lender',
+    src: '/charts/attack-share-by-lender.png',
+    title: 'Requested loan value in attack scenarios by lender',
+    category: 'LENDER RISK CONCENTRATION',
+    caption:
+      'Simulated double-pledge and tamper attempts span 7 major Indian agricultural lenders (57%–80% attack-linked loan share).',
+  },
+  {
+    id: 'tampered-quantities',
+    src: '/charts/tampered-quantities.jpeg',
+    title: 'Original and altered quantities in tampered warehouse receipts',
+    category: 'SHA-256 TAMPER VECTORS',
+    caption:
+      'Quantifies exact MT inflation on WR-2026-0023 through WR-2026-0030 that triggers 409 RECEIPT_HASH_MISMATCH.',
+  },
+  {
+    id: 'loan-amounts-group',
+    src: '/charts/loan-amounts-by-group.png',
+    title: 'Requested loan amounts by receipt group',
+    category: 'TICKET OVERLAP',
+    caption:
+      'Attack scenarios intentionally overlap normal ₹10M–₹30M loan sizes so rule-based amount filters cannot spot fraud.',
+  },
+  {
+    id: 'commodity-shares-state',
+    src: '/charts/commodity-shares-by-state.png',
+    title: 'Commodity shares of stored agricultural stocks by state',
+    category: 'REGIONAL COVERAGE',
+    caption:
+      'Multi-state WDRA inventory mix across Punjab, Haryana, Madhya Pradesh, Jharkhand, Odisha, Maharashtra, and Uttar Pradesh.',
+  },
+  {
+    id: 'declared-value-mt',
+    src: '/charts/declared-value-per-mt.png',
+    title: 'Declared value per metric tonne by commodity',
+    category: 'VALUATION BASELINE',
+    caption:
+      'Unit pricing dispersion spanning Sharbati Wheat (₹28k/MT) through Grade-A Turmeric (₹100k/MT).',
+  },
+];
+
 export default function AuditorConsolePage() {
   const [typeFilter, setTypeFilter] = useState('all');
   const [actorFilter, setActorFilter] = useState('');
@@ -31,6 +94,8 @@ export default function AuditorConsolePage() {
   const [toDate, setToDate] = useState('');
   const [selectedFlag, setSelectedFlag] = useState<FlagEventRecord | null>(null);
   const [proofOpen, setProofOpen] = useState(false);
+  const [benchmarksOpen, setBenchmarksOpen] = useState(true);
+  const [activeChart, setActiveChart] = useState<BenchmarkChart | null>(null);
 
   const healthQuery = useQuery({
     queryKey: ['audit', 'chain-health'],
@@ -316,6 +381,110 @@ export default function AuditorConsolePage() {
             </pre>
             <div className="flex justify-end">
               <Button variant="secondary" onClick={() => setSelectedFlag(null)}>
+                Close
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Dataset Risk & Exposure Benchmarks (Adaption AI 36-Receipt Suite) */}
+      <Card>
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.08em] text-accent">
+              <BarChart3 className="h-3.5 w-3.5" />
+              DATASET BENCHMARKS · 36 SYNTHETIC INDIAN e-NWRs
+            </div>
+            <h2 className="mt-1 text-sm font-semibold text-ink">
+              Adaption AI Fraud Exposure &amp; Distribution Analytics
+            </h2>
+          </div>
+
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setBenchmarksOpen((prev) => !prev)}
+            aria-expanded={benchmarksOpen}
+          >
+            {benchmarksOpen ? (
+              <>
+                <ChevronUp className="h-3.5 w-3.5" />
+                Collapse Charts
+              </>
+            ) : (
+              <>
+                <ChevronDown className="h-3.5 w-3.5" />
+                Expand Charts ({DATASET_CHARTS.length})
+              </>
+            )}
+          </Button>
+        </CardHeader>
+
+        {benchmarksOpen && (
+          <CardContent className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {DATASET_CHARTS.map((chart) => (
+              <div
+                key={chart.id}
+                className="flex flex-col justify-between border border-line bg-panel p-4"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[9px] font-semibold tracking-[0.07em] text-accent">
+                      {chart.category}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setActiveChart(chart)}
+                      className="inline-flex items-center gap-1 font-mono text-[9px] text-dim transition-colors hover:text-accent"
+                      aria-label={`Expand ${chart.title}`}
+                    >
+                      <Maximize2 className="h-3 w-3" />
+                      ZOOM
+                    </button>
+                  </div>
+                  <h3 className="mt-1.5 text-xs font-semibold text-ink">{chart.title}</h3>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveChart(chart)}
+                  className="mt-3 block overflow-hidden border border-line bg-white p-2 text-left transition-colors hover:border-accent"
+                >
+                  <img
+                    src={chart.src}
+                    alt={chart.title}
+                    loading="lazy"
+                    className="h-44 w-full object-contain"
+                  />
+                </button>
+
+                <p className="mt-2.5 text-[11px] leading-relaxed text-dim">{chart.caption}</p>
+              </div>
+            ))}
+          </CardContent>
+        )}
+      </Card>
+
+      <Modal
+        open={Boolean(activeChart)}
+        onClose={() => setActiveChart(null)}
+        title={activeChart?.title ?? ''}
+        description={activeChart?.category}
+        maxWidthClass="max-w-4xl"
+      >
+        {activeChart && (
+          <div className="space-y-4">
+            <div className="border border-line bg-white p-3">
+              <img
+                src={activeChart.src}
+                alt={activeChart.title}
+                className="max-h-[70vh] w-full object-contain"
+              />
+            </div>
+            <p className="text-xs leading-relaxed text-dim">{activeChart.caption}</p>
+            <div className="flex justify-end">
+              <Button variant="secondary" onClick={() => setActiveChart(null)}>
                 Close
               </Button>
             </div>

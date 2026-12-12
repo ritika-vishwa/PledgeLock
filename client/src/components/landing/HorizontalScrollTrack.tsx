@@ -61,7 +61,7 @@ function GuaranteeCardItem({ card }: { card: GuaranteeCard }) {
 
       <div className="mt-8 flex items-center justify-between border-t border-line pt-4 font-mono text-[9px] tracking-[0.08em] text-subtle">
         <span>ENFORCED GUARANTEE</span>
-        <span className="h-1.5 w-1.5 bg-[#10B981]" />
+        <span className="h-1.5 w-1.5 bg-accent" />
       </div>
     </article>
   );
@@ -94,7 +94,7 @@ export function HorizontalScrollTrack() {
             <div className="mt-3 flex items-end justify-between gap-6">
               <h2 className="text-4xl font-semibold tracking-[-0.045em] text-ink">
                 Five guarantees.{' '}
-                <span className="text-[#10B981]">Zero blind spots.</span>
+                <span className="text-accent">Zero blind spots.</span>
               </h2>
               <span className="font-mono text-[10px] tracking-[0.08em] text-subtle">
                 SCROLL TO SLIDE →
@@ -105,7 +105,7 @@ export function HorizontalScrollTrack() {
             <div className="mt-6 h-[1.5px] w-full bg-line">
               <motion.div
                 style={{ scaleX: reducedMotion ? 1 : scrollYProgress }}
-                className="h-full w-full origin-left bg-[#10B981]"
+                className="h-full w-full origin-left bg-accent"
               />
             </div>
           </div>
@@ -129,7 +129,7 @@ export function HorizontalScrollTrack() {
           SYSTEM PRIMITIVES
         </div>
         <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.045em] text-ink">
-          Five guarantees. <span className="text-[#10B981]">Zero blind spots.</span>
+          Five guarantees. <span className="text-accent">Zero blind spots.</span>
         </h2>
         <div className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4">
           {GUARANTEES.map((card) => (

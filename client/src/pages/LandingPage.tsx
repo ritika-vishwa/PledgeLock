@@ -9,13 +9,16 @@ import {
   GitCommitHorizontal,
   PackageCheck,
   ShieldCheck,
-  ShieldEllipsis,
   Sparkles,
   WifiOff,
 } from 'lucide-react';
+import { AboutRoadmapSection } from '../components/landing/AboutRoadmapSection';
+import { ApiPreviewSection } from '../components/landing/ApiPreviewSection';
 import { ArchitectureCardsGrid } from '../components/landing/ArchitectureCards';
 import { AuditMarquee } from '../components/landing/AuditMarquee';
 import { ComparisonSlider } from '../components/landing/ComparisonSlider';
+import { FaqSection } from '../components/landing/FaqSection';
+import { FooterSection } from '../components/landing/FooterSection';
 import { HeroHashCard } from '../components/landing/HeroHashCard';
 import { HorizontalScrollTrack } from '../components/landing/HorizontalScrollTrack';
 import { LiveAuditTerminal } from '../components/landing/LiveAuditTerminal';
@@ -23,6 +26,8 @@ import { MotionShowcaseSection } from '../components/landing/MotionShowcaseSecti
 import { ScrollLitHeadline } from '../components/landing/ScrollLitHeadline';
 import { ScrollTelemetry } from '../components/landing/ScrollTelemetry';
 import { SmoothScroll } from '../components/landing/SmoothScroll';
+import { StakeholderTabs } from '../components/landing/StakeholderTabs';
+import { ThreatModelGrid } from '../components/landing/ThreatModelGrid';
 import { BrandLogo } from '../components/shared/BrandLogo';
 import { CodeBlock } from '../components/shared/CodeBlock';
 import { ThemeToggle } from '../components/shared/ThemeToggle';
@@ -108,7 +113,7 @@ export default function LandingPage() {
 
   return (
     <SmoothScroll>
-      <div className="relative z-10 flex min-h-screen flex-col text-ink">
+      <div id="top" className="relative z-10 flex min-h-screen flex-col text-ink">
         <ScrollTelemetry />
         {/* Row 1: Institutional Header */}
         <header className="sticky top-0 z-40 border-b border-line bg-canvas/90 backdrop-blur-md">
@@ -145,6 +150,12 @@ export default function LandingPage() {
               >
                 <a href="#walkthrough" className="transition-colors hover:text-ink">
                   Product
+                </a>
+                <a href="#stakeholders" className="transition-colors hover:text-ink">
+                  Workflows
+                </a>
+                <a href="#threat-model" className="transition-colors hover:text-ink">
+                  Security
                 </a>
                 <Link to="/verify" className="transition-colors hover:text-ink">
                   Verify
@@ -384,7 +395,10 @@ export default function LandingPage() {
         </section>
 
         {/* 3-Column Capabilities Grid + Mechanism */}
-        <section className="mx-auto w-[min(1380px,calc(100%-40px))] py-16 lg:w-[min(1380px,calc(100%-96px))]">
+        <section
+          id="architecture"
+          className="mx-auto w-[min(1380px,calc(100%-40px))] py-16 lg:w-[min(1380px,calc(100%-96px))]"
+        >
           <motion.div
             initial={reducedMotion ? false : { opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -477,36 +491,27 @@ export default function LandingPage() {
           </motion.div>
         </section>
 
-        {/* Live Registry Event Ticker at End of Page */}
+        {/* Role-Based Use Cases */}
+        <StakeholderTabs />
+
+        {/* Developer & API Integration Preview */}
+        <ApiPreviewSection />
+
+        {/* Security & Threat Model Grid */}
+        <ThreatModelGrid />
+
+        {/* Interactive Technical FAQ Accordion */}
+        <FaqSection />
+
+        {/* About, Mission & Product Roadmap */}
+        <AboutRoadmapSection />
+
+        {/* Live Registry Event Ticker */}
         <AuditMarquee />
         </main>
 
-        {/* Footer */}
-        <footer className="mt-auto flex min-h-[65px] flex-col justify-between gap-4 border-t border-line bg-canvas/90 px-5 py-5 text-[10px] text-subtle sm:flex-row sm:items-center lg:px-12">
-          <div className="flex items-center gap-3">
-            <ShieldEllipsis className="h-4 w-4 text-dim" />
-            <strong className="text-dim">PLEDGELOCK</strong>
-            <span>© 2026 PledgeLock</span>
-            <span className="text-line-strong">/</span>
-            <span>Collateral integrity infrastructure.</span>
-          </div>
-          <div className="flex items-center gap-6 font-mono text-[9px]">
-            <Link to="/docs" className="transition-colors hover:text-ink">
-              DOCS
-            </Link>
-            <Link to="/verify" className="transition-colors hover:text-ink">
-              VERIFY
-            </Link>
-            <a
-              href="https://github.com/ritika-vishwa/PledgeLock"
-              target="_blank"
-              rel="noreferrer"
-              className="transition-colors hover:text-ink"
-            >
-              GITHUB
-            </a>
-          </div>
-        </footer>
+        {/* Pre-Footer Conversion Banner & Architectural Footer */}
+        <FooterSection demoTarget={demoTarget} />
       </div>
     </SmoothScroll>
   );

@@ -1,8 +1,18 @@
 import { useState, type MouseEvent, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Blocks, Fingerprint, GitCommitHorizontal } from 'lucide-react';
+import { useTheme } from '../../lib/theme';
 
 const ARCH_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
+interface DiagramPalette {
+  nodeFill: string;
+  fg: string;
+  muted: string;
+  emerald: string;
+  red: string;
+  pulseDot: string;
+}
 
 interface ArchitectureCardSpec {
   num: string;
@@ -10,7 +20,7 @@ interface ArchitectureCardSpec {
   desc: string;
   foot: string;
   icon: typeof Blocks;
-  renderSvg: (reducedMotion: boolean | null) => ReactNode;
+  renderSvg: (reducedMotion: boolean | null, palette: DiagramPalette) => ReactNode;
 }
 
 const CAPABILITY_COLUMNS: readonly ArchitectureCardSpec[] = [
@@ -20,14 +30,14 @@ const CAPABILITY_COLUMNS: readonly ArchitectureCardSpec[] = [
     desc: 'A partial unique index on active and in-flight pledges guarantees at the MongoDB storage engine level that a receipt can hold only one encumbrance.',
     foot: 'ONE RECEIPT. ONE LIEN.',
     icon: Blocks,
-    renderSvg: (reducedMotion) => (
+    renderSvg: (reducedMotion, p) => (
       <svg viewBox="0 0 260 80" className="h-20 w-full" fill="none" aria-hidden="true">
         {/* Top line passing cleanly through lock gate in emerald */}
-        <line x1="14" y1="24" x2="246" y2="24" stroke="#10B981" strokeWidth="1.25" />
-        <circle cx="24" cy="24" r="3" fill="#10B981" />
-        <circle cx="238" cy="24" r="3" fill="#10B981" />
+        <line x1="14" y1="24" x2="246" y2="24" stroke={p.emerald} strokeWidth="1.25" />
+        <circle cx="24" cy="24" r="3" fill={p.emerald} />
+        <circle cx="238" cy="24" r="3" fill={p.emerald} />
         {!reducedMotion && (
-          <circle r="2.5" cy="24" fill="#FFFFFF">
+          <circle r="2.5" cy="24" fill={p.pulseDot}>
             <animate attributeName="cx" values="24;238" dur="2.2s" repeatCount="indefinite" />
           </circle>
         )}
@@ -38,17 +48,17 @@ const CAPABILITY_COLUMNS: readonly ArchitectureCardSpec[] = [
           y1="56"
           x2="112"
           y2="56"
-          stroke="#EF4444"
+          stroke={p.red}
           strokeDasharray="4 3"
           strokeWidth="1.25"
         />
-        <line x1="154" y1="56" x2="246" y2="56" stroke="#52525B" strokeDasharray="3 4" strokeWidth="1" />
-        <path d="M106 49L118 63M118 49L106 63" stroke="#EF4444" strokeWidth="1.5" />
+        <line x1="154" y1="56" x2="246" y2="56" stroke={p.muted} strokeDasharray="3 4" strokeWidth="1" />
+        <path d="M106 49L118 63M118 49L106 63" stroke={p.red} strokeWidth="1.5" />
 
         {/* Central Lock Gate */}
-        <rect x="116" y="12" width="32" height="56" fill="#0B0B0D" stroke="#FFFFFF" strokeOpacity="0.45" strokeWidth="1" />
-        <rect x="124" y="34" width="16" height="14" stroke="#10B981" strokeWidth="1.2" />
-        <path d="M128 34V29C128 26.8 129.8 25 132 25C134.2 25 136 26.8 136 29V34" stroke="#FFFFFF" strokeWidth="1.1" />
+        <rect x="116" y="12" width="32" height="56" fill={p.nodeFill} stroke={p.fg} strokeOpacity="0.45" strokeWidth="1" />
+        <rect x="124" y="34" width="16" height="14" stroke={p.emerald} strokeWidth="1.2" />
+        <path d="M128 34V29C128 26.8 129.8 25 132 25C134.2 25 136 26.8 136 29V34" stroke={p.fg} strokeWidth="1.1" />
       </svg>
     ),
   },
@@ -58,22 +68,22 @@ const CAPABILITY_COLUMNS: readonly ArchitectureCardSpec[] = [
     desc: 'Deterministic SHA-256 hashing and ed25519 verification catch any post-issuance field tampering with 409 RECEIPT_HASH_MISMATCH.',
     foot: 'VERIFY AT ISSUANCE & PLEDGE',
     icon: Fingerprint,
-    renderSvg: (reducedMotion) => (
+    renderSvg: (reducedMotion, p) => (
       <svg viewBox="0 0 260 80" className="h-20 w-full" fill="none" aria-hidden="true">
         {/* Document block */}
-        <rect x="16" y="14" width="54" height="52" stroke="#52525B" strokeWidth="1" />
-        <line x1="25" y1="28" x2="60" y2="28" stroke="#FFFFFF" strokeWidth="1" />
-        <line x1="25" y1="39" x2="54" y2="39" stroke="#FFFFFF" strokeWidth="1" />
-        <line x1="25" y1="50" x2="48" y2="50" stroke="#10B981" strokeWidth="1.2" />
+        <rect x="16" y="14" width="54" height="52" fill={p.nodeFill} stroke={p.muted} strokeWidth="1" />
+        <line x1="25" y1="28" x2="60" y2="28" stroke={p.fg} strokeWidth="1" />
+        <line x1="25" y1="39" x2="54" y2="39" stroke={p.fg} strokeWidth="1" />
+        <line x1="25" y1="50" x2="48" y2="50" stroke={p.emerald} strokeWidth="1.2" />
 
         {/* Hash pipeline */}
-        <line x1="70" y1="40" x2="112" y2="40" stroke="#52525B" strokeDasharray="3 3" strokeWidth="1" />
-        <polygon points="112,26 142,40 112,54" stroke="#FFFFFF" strokeWidth="1" />
-        <line x1="142" y1="40" x2="174" y2="40" stroke="#10B981" strokeWidth="1.2" />
+        <line x1="70" y1="40" x2="112" y2="40" stroke={p.muted} strokeDasharray="3 3" strokeWidth="1" />
+        <polygon points="112,26 142,40 112,54" fill={p.nodeFill} stroke={p.fg} strokeWidth="1" />
+        <line x1="142" y1="40" x2="174" y2="40" stroke={p.emerald} strokeWidth="1.2" />
 
         {/* Pulsing emerald digest bar */}
-        <rect x="174" y="22" width="70" height="36" stroke="#10B981" strokeWidth="1.2" />
-        <rect x="184" y="36" width="50" height="8" fill="#10B981" fillOpacity={reducedMotion ? '0.65' : '0.45'}>
+        <rect x="174" y="22" width="70" height="36" fill={p.nodeFill} stroke={p.emerald} strokeWidth="1.2" />
+        <rect x="184" y="36" width="50" height="8" fill={p.emerald} fillOpacity={reducedMotion ? '0.65' : '0.45'}>
           {!reducedMotion && (
             <animate attributeName="fillOpacity" values="0.25;0.9;0.25" dur="1.8s" repeatCount="indefinite" />
           )}
@@ -87,27 +97,27 @@ const CAPABILITY_COLUMNS: readonly ArchitectureCardSpec[] = [
     desc: 'Every mint, custody confirmation, 4-eyes approval, blocked double-pledge, and release links prevHash → hash for offline CLI auditing.',
     foot: 'VERIFY FULL CHAIN',
     icon: GitCommitHorizontal,
-    renderSvg: (reducedMotion) => (
+    renderSvg: (reducedMotion, p) => (
       <svg viewBox="0 0 260 80" className="h-20 w-full" fill="none" aria-hidden="true">
         {/* Connecting axis */}
-        <line x1="48" y1="40" x2="212" y2="40" stroke="#52525B" strokeWidth="1.2" />
+        <line x1="48" y1="40" x2="212" y2="40" stroke={p.muted} strokeWidth="1.2" />
 
         {/* Animated emerald pulse traveling along connecting lines */}
         {!reducedMotion && (
-          <circle r="3" cy="40" fill="#10B981">
+          <circle r="3" cy="40" fill={p.emerald}>
             <animate attributeName="cx" values="48;212" dur="2.4s" repeatCount="indefinite" />
           </circle>
         )}
 
         {/* 3 Linked Chain Blocks */}
-        <rect x="20" y="22" width="44" height="36" fill="#0B0B0D" stroke="#FFFFFF" strokeWidth="1" />
-        <line x1="28" y1="40" x2="56" y2="40" stroke="#52525B" strokeWidth="1" />
+        <rect x="20" y="22" width="44" height="36" fill={p.nodeFill} stroke={p.fg} strokeWidth="1" />
+        <line x1="28" y1="40" x2="56" y2="40" stroke={p.muted} strokeWidth="1" />
 
-        <rect x="108" y="22" width="44" height="36" fill="#0B0B0D" stroke="#10B981" strokeWidth="1.25" />
-        <circle cx="130" cy="40" r="4" fill="#10B981" />
+        <rect x="108" y="22" width="44" height="36" fill={p.nodeFill} stroke={p.emerald} strokeWidth="1.25" />
+        <circle cx="130" cy="40" r="4" fill={p.emerald} />
 
-        <rect x="196" y="22" width="44" height="36" fill="#0B0B0D" stroke="#FFFFFF" strokeWidth="1" />
-        <line x1="204" y1="40" x2="232" y2="40" stroke="#10B981" strokeWidth="1.2" />
+        <rect x="196" y="22" width="44" height="36" fill={p.nodeFill} stroke={p.fg} strokeWidth="1" />
+        <line x1="204" y1="40" x2="232" y2="40" stroke={p.emerald} strokeWidth="1.2" />
       </svg>
     ),
   },
@@ -120,6 +130,25 @@ function SpotlightArchitectureCard({
   col: ArchitectureCardSpec;
   index: number;
 }) {
+  const { theme } = useTheme();
+  const isLight = theme === 'light';
+  const palette: DiagramPalette = isLight
+    ? {
+        nodeFill: '#FFFFFF',
+        fg: '#0F172A',
+        muted: '#94A3B8',
+        emerald: '#047857',
+        red: '#DC2626',
+        pulseDot: '#047857',
+      }
+    : {
+        nodeFill: '#0B0B0D',
+        fg: '#FFFFFF',
+        muted: '#52525B',
+        emerald: '#10B981',
+        red: '#EF4444',
+        pulseDot: '#FFFFFF',
+      };
   const reducedMotion = useReducedMotion();
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const Icon = col.icon;
@@ -165,9 +194,9 @@ function SpotlightArchitectureCard({
           </span>
         </div>
 
-        {/* Compact h-20 minimalist dark SVG micro-diagram */}
-        <div className="mt-5 border border-line bg-[#0B0B0D]/90 px-2 py-1">
-          {col.renderSvg(reducedMotion)}
+        {/* Compact h-20 minimalist SVG micro-diagram (adapts to light/dark theme) */}
+        <div className="mt-5 border border-line bg-code px-2 py-1">
+          {col.renderSvg(reducedMotion, palette)}
         </div>
 
         <h3 className="mt-5 text-base font-semibold tracking-tight text-ink">

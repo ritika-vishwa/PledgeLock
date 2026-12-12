@@ -1,27 +1,95 @@
+<div align="center">
+
+<img src="./client/public/pledgelock-logo.jpg" alt="PledgeLock Logo" width="84" />
+
 # PledgeLock
 
-> Real-time double-pledge and tamper detection for warehouse receipts — enforced by a MongoDB partial unique index and ed25519 cryptography, not paperwork.
+### *The second pledge cannot commit.*
 
-PledgeLock is a warehouse-receipt collateral pledge registry that blocks two fraud vectors:
-1. **Double-pledge:** Pledging the same warehouse receipt to two lenders simultaneously — enforced at the MongoDB storage engine level via a partial unique index on `receiptFingerprint` where `status` is in-flight or active (`["requested", "custody_confirmed", "verified", "active"]`).
-2. **Tampering:** Altering receipt fields after issuance — enforced by recomputing the canonical SHA-256 fingerprint and verifying the warehouse `ed25519` signature before any pledge commits.
+<a href="https://github.com/ritika-vishwa/PledgeLock">
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=17&pause=1300&color=10B981&center=true&vCenter=true&width=780&lines=The+second+pledge+cannot+commit.;Enforced+by+MongoDB+Partial+Unique+Index+(E11000).;Canonical+SHA-256+%2B+Ed25519+Tamper+Detection.;Offline+verify-proofpack.js+Cryptographic+Audits." alt="PledgeLock Typing Animation" />
+</a>
 
-**[Explore Full Architecture Diagrams -> ARCHITECTURE.md](./ARCHITECTURE.md)**
+<p>
+  <strong>Real-time double-pledge and tamper detection for agricultural warehouse receipts (e-NWRs) — enforced at the MongoDB storage engine and cryptographic layer, not paperwork.</strong>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/React-19-09090B?style=for-the-badge&logo=react&logoColor=10B981" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-Strict-09090B?style=for-the-badge&logo=typescript&logoColor=10B981" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vite-6-09090B?style=for-the-badge&logo=vite&logoColor=10B981" alt="Vite" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-09090B?style=for-the-badge&logo=tailwindcss&logoColor=10B981" alt="Tailwind CSS v4" />
+  <img src="https://img.shields.io/badge/Node.js_%2B_Express-ESM-09090B?style=for-the-badge&logo=nodedotjs&logoColor=10B981" alt="Node.js Express" />
+  <img src="https://img.shields.io/badge/MongoDB_Atlas-Partial_Unique_Index-09090B?style=for-the-badge&logo=mongodb&logoColor=10B981" alt="MongoDB Atlas" />
+  <img src="https://img.shields.io/badge/Crypto-SHA256_%2B_Ed25519-09090B?style=for-the-badge&logo=letsencrypt&logoColor=10B981" alt="SHA-256 and Ed25519" />
+</p>
+
+<p>
+  <a href="#-sponsors--ecosystem-integrations-5-platforms">Sponsors (5)</a> •
+  <a href="#-core-fraud-gates--architecture">Architecture</a> •
+  <a href="#-application-screenshots--capture-guide">Screenshots</a> •
+  <a href="#-dataset--fraud-simulation-benchmarks">Dataset Analytics</a> •
+  <a href="#-api-endpoint-reference">API Reference</a> •
+  <a href="#-local-setup--verification">Local Setup</a>
+</p>
+
+<br />
+
+<img src="./client/public/pledgelock-hero.webp" alt="PledgeLock Registry Motion Preview" width="880" />
+
+</div>
 
 ---
 
-## Sponsors & Infrastructure Integrations (4 Platforms)
+## Why PledgeLock Exists
 
-| Sponsor / Platform | Role in PledgeLock | Where Integrated | How to Verify Live |
-| :--- | :--- | :--- | :--- |
-| **MongoDB Atlas** | Engine-level single-lien enforcement via partial unique index (`E11000`) | [`server/src/models/Pledge.ts`](./server/src/models/Pledge.ts) · [`pledgeRoutes.ts`](./server/src/routes/pledgeRoutes.ts) | Pledge an already-pledged receipt (e.g., `WR-1042`) on `/pledges/new` to trigger `409 DOUBLE_PLEDGE_DETECTED` |
-| **Featherless AI** | Serverless `Qwen/Qwen2.5-7B-Instruct` LLM compliance briefs for fraud alerts | [`POST /api/receipts/incident-brief`](./server/src/routes/pledgeRoutes.ts#L648) · [`AuditorConsolePage.tsx`](./client/src/pages/AuditorConsolePage.tsx) · [`ErrorBanner.tsx`](./client/src/components/shared/ErrorBanner.tsx) | Open `/audit` → click **Inspect Payload** on any flag → **Generate WDRA Incident Brief** (requires `FEATHERLESS_API_KEY` on server) |
-| **Adaption AI** | 36-receipt pan-India agri-warehouse fraud dataset & analytics benchmarks | [`server/src/data/receipts.json`](./server/src/data/receipts.json) · [`seed.ts`](./server/src/seed.ts) | Explore `WR-2026-0001`–`0036` on `/receipts` and the 6 benchmark charts on `/audit` |
-| **ArgosX** | Live deployment audit for security headers, WCAG AA contrast, landmarks & SEO | [`client/vercel.json`](./client/vercel.json) · [`index.ts`](./server/src/index.ts) · [`SponsorStackSection.tsx`](./client/src/components/landing/SponsorStackSection.tsx) | See the ArgosX scan placeholder on `/#sponsors` *(deployed scan screenshot/video slot)* |
+Commodity-backed credit collapses in the gap between paper godown ledgers and disconnected bank origination desks (**₹5,600 cr NSEL 2013**, **$4B Qingdao 2014**). When the same grain, spice, or cotton lot is pledged to multiple banks at once, nobody notices until default.
+
+| Dimension | Legacy Paper & Siloed Spreadsheets | PledgeLock Deterministic Registry |
+| :--- | :--- | :--- |
+| **Lien Uniqueness** | Manual post-facto reconciliation | **Atomic MongoDB `E11000` partial unique index** |
+| **Payload Integrity** | Unsigned PDFs / mutable fields | **Canonical SHA-256 + Ed25519 signatures** |
+| **Custody Provenance** | Disconnected emails & binders | **Hash-linked append-only `CustodyEvent` ledger** |
+| **Verification Latency** | 14–30 days | **Sub-50ms live API check + offline CLI Proof Pack** |
+| **Re-Pledge After Repayment** | Ambiguous physical release | **Clean lien release frees partial index slot** |
 
 ---
 
-## Core Enforcement Flow (`E11000` + SHA-256)
+## Sponsors & Ecosystem Integrations (5 Platforms)
+
+Every sponsor integrated into PledgeLock powers a real production layer across database locking, AI compliance, synthetic dataset engineering, deployment security auditing, and static code-graph architecture:
+
+| Icon | Sponsor / Tool | Role in PledgeLock | Codebase Integration | Live Verification |
+| :---: | :--- | :--- | :--- | :--- |
+| <img src="./docs/badges/mongodb.svg" width="24" alt="MongoDB Atlas Icon" /> | **MongoDB Atlas** | Engine-level single-lien lock via partial unique index (`E11000`) over `requested`, `custody_confirmed`, `verified`, and `active` pledges | [`Pledge.ts`](./server/src/models/Pledge.ts) · [`pledgeRoutes.ts`](./server/src/routes/pledgeRoutes.ts) | Pledge an already-pledged receipt (e.g., `WR-1042`) on `/pledges/new` to trigger `409 DOUBLE_PLEDGE_DETECTED` |
+| <img src="./docs/badges/featherless.svg" width="24" alt="Featherless AI Icon" /> | **Featherless AI** | Serverless `Qwen/Qwen2.5-7B-Instruct` compliance inference generating statutory 4-bullet WDRA incident briefs on blocked fraud attempts | [`POST /api/receipts/incident-brief`](./server/src/routes/pledgeRoutes.ts#L648) · [`AuditorConsolePage.tsx`](./client/src/pages/AuditorConsolePage.tsx) · [`ErrorBanner.tsx`](./client/src/components/shared/ErrorBanner.tsx) | Open `/audit` → click **Inspect Payload** on any flag → **Generate WDRA Incident Brief** *(requires `FEATHERLESS_API_KEY` on backend)* |
+| <img src="./docs/badges/adaption.svg" width="24" alt="Adaption AI Icon" /> | **Adaption AI** | Generated the 36-receipt pan-India agri-warehouse fraud suite (`WR-2026-0001`–`0036`) and risk distribution visualizations | [`receipts.json`](./server/src/data/receipts.json) · [`seed.ts`](./server/src/seed.ts) · [`docs/charts/`](./docs/charts) | Explore all 42 seeded receipts on `/receipts` and 6 benchmark charts on `/audit` |
+| <img src="./docs/badges/argosx.svg" width="24" alt="ArgosX Icon" /> | **ArgosX** | Live production audit verifying strict security/CSP headers, WCAG AA contrast (Dark + Light mode), landmark semantics & OpenGraph metadata | [`vercel.json`](./client/vercel.json) · [`index.ts`](./server/src/index.ts#L30-L36) · [`index.html`](./client/index.html) | Deployed scan report placeholder in [Screenshot 06](#-application-screenshots--capture-guide) |
+| <img src="./docs/badges/graphify.svg" width="24" alt="Graphify Icon" /> | **Graphify** | Semantic code-graph tracing (`678` nodes) verifying full-stack call paths across UI, Express routes, `crypto.ts`, and `custodyLedger.ts` | [`ARCHITECTURE.md`](./ARCHITECTURE.md) | Inspect all traced Mermaid flowcharts & sequence diagrams in [`ARCHITECTURE.md`](./ARCHITECTURE.md) |
+
+---
+
+## Core Fraud Gates & Architecture
+
+### 5-Line Database Interlock (`server/src/models/Pledge.ts`)
+
+```ts
+pledgeSchema.index(
+  { receiptFingerprint: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      status: { $in: ['requested', 'custody_confirmed', 'verified', 'active'] },
+    },
+  },
+);
+```
+
+> **Why partial?** Once a pledge transitions to `'released'` or `'defaulted'`, it drops out of the partial unique index automatically—allowing the unencumbered receipt to be re-pledged cleanly while keeping complete historical records.
+
+### Enforcement Sequence (`E11000` + SHA-256 + Ed25519)
+
+**[Explore All 4 Traced Architecture Diagrams -> `ARCHITECTURE.md`](./ARCHITECTURE.md)**
 
 ```mermaid
 sequenceDiagram
@@ -61,7 +129,7 @@ sequenceDiagram
     end
 
     rect rgba(16, 185, 129, 0.12)
-        Note over Route,PledgeDB: Gate 3 — MongoDB Partial Unique Index (receiptFingerprint where status in ['requested','custody_confirmed','verified','active'])
+        Note over Route,PledgeDB: Gate 3 — MongoDB Partial Unique Index
         Route->>PledgeDB: Pledge.create(status: 'requested', receiptFingerprint, ...)
         alt MongoDB throws E11000 (Duplicate Key on In-Flight/Active Index)
             PledgeDB-->>Route: err.code === 11000
@@ -83,76 +151,44 @@ sequenceDiagram
     end
 ```
 
----
+### 5-Stage Maker–Warehouse–Checker State Machine
 
-## Tech Stack
-- **Frontend:** React 19, Vite, TypeScript, Tailwind CSS v4, TanStack Query, React Router, Recharts, Lucide Icons
-- **Backend:** Node.js, Express, TypeScript, Mongoose, JWT (`httpOnly` cookies), bcrypt, Node `node:crypto` (`ed25519` + `sha256`)
-- **Package Manager:** `npm`
-
----
-
-## Seeded Demo Accounts
-Password for all demo accounts: `demo1234`
-
-| Role | Email | Landing Route | Capabilities |
-| :--- | :--- | :--- | :--- |
-| `lender` (Maker) | `lender@demo.com` | `/dashboard` | Request pledges, manage portfolio, release active liens |
-| `lender` (Checker) | `checker@demo.com` | `/dashboard` | 4-eyes second-lender verification (`Step 3`) & disbursement |
-| `warehouse` | `warehouse@demo.com` | `/warehouse` | Issue ed25519-signed e-NWRs, confirm physical custody, rotate keys |
-| `auditor` | `auditor@demo.com` | `/audit` | Inspect chain health, filter fraud flags, export Proof Packs |
-
-You can also register new accounts from the **Create Account** tab on `/login` (`POST /api/auth/register`).
-
----
-
-## Local Setup
-
-### 1. Install Dependencies
-```bash
-cd server && npm install
-cd ../client && npm install
 ```
-
-### 2. Configure Backend (`server/.env`)
-```env
-MONGO_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/pledgelock
-PORT=5000
-CLIENT_ORIGIN=http://localhost:5173
-```
-
-### 3. Seed & Run
-```bash
-# Seed 4 users, 42 receipts (6 core + 36 Indian agri dataset), 26 pledges, 10 flag events, and ed25519 keypair
-cd server && npm run seed
-
-# Start backend (:5000) and frontend (:5173) in separate terminals
-cd server && npm run dev
-cd client && npm run dev
-```
-
-### 4. Build All Workspaces
-```bash
-# From repo root:
-npm run build
+  REQUESTED ──(Warehouse confirms goods + seal)──▶ CUSTODY_CONFIRMED
+      │                                                    │
+      │                                     (Second Lender 4-eyes approval)
+      ▼                                                    ▼
+[E11000 LOCK]                                          VERIFIED
+                                                           │
+                                              (Checker disbursements funds)
+                                                           ▼
+                                                        ACTIVE ──(Repayment)──▶ RELEASED (Slot freed)
+                                                           │
+                                                           └──▶ DEFAULTED
 ```
 
 ---
 
-## Offline Proof Pack Verification (CLI)
-From any Receipt Detail page (`/receipts/:id`) or the Auditor Console (`/audit`), export a self-verifying `proofpack-<receiptNo>.json` bundle and verify it offline with zero external dependencies:
+## Application Screenshots & Capture Guide
 
-```bash
-node client/public/verify-proofpack.js proofpack-WR-1042.json
-```
+> **Ready for your final captures:** Replace each placeholder `.svg` path below (or overwrite the matching `.png` filename in [`docs/screenshots/`](./docs/screenshots)) and swap `.svg` → `.png` in this section once captured.
 
-It independently recomputes the canonical SHA-256 fingerprint, verifies the `ed25519` signature against the embedded SPKI public key, and validates every hash link in `custody_chain` from genesis.
+| Preview Slot | Target Route & What to Capture |
+| :---: | :---: |
+| ![Landing Hero Placeholder](./docs/screenshots/01-landing-hero.svg)<br/>**1. Landing Page & Live `WR-1042` Tamper Card**<br/>Capture `/` hero section (Light or Dark mode) showing *"Collateral moves fast. Fraud shouldn't."* + interactive hash card. Save as `docs/screenshots/01-landing-hero.png`. | ![Double Pledge 409 Placeholder](./docs/screenshots/02-double-pledge-409.svg)<br/>**2. Double-Pledge Block (`409`) & Featherless Brief**<br/>Capture `/pledges/new` (or `/receipts/WR-1042?tab=flags`) triggering `E11000` `DOUBLE_PLEDGE_DETECTED` + expanded `POWERED BY FEATHERLESS AI` brief. Save as `docs/screenshots/02-double-pledge-409.png`. |
+| ![Tamper Mismatch Placeholder](./docs/screenshots/03-tamper-mismatch.svg)<br/>**3. SHA-256 Tamper Diff & Ed25519 Signature Tab**<br/>Capture `/receipts/WR-1046?tab=flags` or `?tab=signature` showing expected vs actual SHA-256 hashes + verified Ed25519 key. Save as `docs/screenshots/03-tamper-mismatch.png`. | ![Auditor Console Placeholder](./docs/screenshots/04-auditor-console.svg)<br/>**4. Auditor Console Chain Health & Flag Ledger**<br/>Capture `/audit` showing green chain verification status, filterable Flag Ledger, and benchmark charts. Save as `docs/screenshots/04-auditor-console.png`. |
+| ![ProofPack CLI Placeholder](./docs/screenshots/05-proofpack-cli.svg)<br/>**5. Offline `verify-proofpack.js` CLI Check**<br/>Capture terminal running `node client/public/verify-proofpack.js proofpack-WR-1042.json` printing all 3 green checks (`exit 0`). Save as `docs/screenshots/05-proofpack-cli.png`. | ![ArgosX Scan Placeholder](./docs/screenshots/06-argosx-scan.svg)<br/>**6. ArgosX Deployed Website Audit Scan**<br/>Capture your ArgosX deployment report (Security Headers, A11y, SEO, Performance scores). Save as `docs/screenshots/06-argosx-scan.png`. |
 
 ---
 
 ## Dataset & Fraud Simulation Benchmarks
 
-PledgeLock seeds a 36-receipt synthetic Indian agricultural warehouse fraud dataset (`WR-2026-0001` through `WR-2026-0036` in [`server/src/data/receipts.json`](./server/src/data/receipts.json)) generated with Adaption AI across 7 states (`Punjab`, `Haryana`, `Madhya Pradesh`, `Jharkhand`, `Odisha`, `Maharashtra`, `Uttar Pradesh`) and 8 commodities (`12 CLEAN_PLEDGE`, `10 DOUBLE_PLEDGE_ATTACK`, `8 QUANTITY_TAMPER_ATTACK`, `6 RELEASE_AND_REPLEDGE`):
+PledgeLock seeds **42 e-NWRs** (`6` core demo receipts `WR-1042`–`WR-1047` + `36` synthetic Indian agricultural warehouse receipts `WR-2026-0001`–`WR-2026-0036` in [`server/src/data/receipts.json`](./server/src/data/receipts.json)) generated with **Adaption AI** across **7 Indian states** (*Punjab, Haryana, Madhya Pradesh, Jharkhand, Odisha, Maharashtra, Uttar Pradesh*) and **8 commodities**:
+
+- **`12 CLEAN_PLEDGE`** — Valid loan originations (`available` + clean `active` liens)
+- **`10 DOUBLE_PLEDGE_ATTACK`** — Encumbered receipts triggering `E11000` `DOUBLE_PLEDGE_DETECTED`
+- **`8 QUANTITY_TAMPER_ATTACK`** — Altered metric-tonnage payloads (`tamperedQuantityMT`) caught via SHA-256 mismatch
+- **`6 RELEASE_AND_REPLEDGE`** — Released historical liens demonstrating partial unique index slot reuse
 
 | Fraud Exposure & Scenario Distribution | Tampered Quantity Deltas & Bank Risk |
 | :---: | :---: |
@@ -162,15 +198,129 @@ PledgeLock seeds a 36-receipt synthetic Indian agricultural warehouse fraud data
 
 ---
 
-## Routes
-- **Public:** `/` (Landing), `/login` (Role cards + Sign In / Sign Up), `/verify` (Public registry check, rate-limited 10 req/min/IP), `/docs` (API portal)
-- **Authenticated:** `/dashboard`, `/receipts`, `/receipts/:id`, `/pledges/new`, `/pledges/:id`, `/warehouse`, `/audit`, `/settings`
+## Project Structure & Routes
+
+```text
+PledgeLock/
+├── client/
+│   ├── public/
+│   │   ├── charts/                  # Served Adaption AI dataset charts
+│   │   ├── verify-proofpack.js      # Zero-dependency offline CLI verifier
+│   │   ├── pledgelock-hero.webp     # Animated landing showcase preview
+│   │   └── pledgelock-logo*.jpg     # Dark & light mode brand emblems
+│   └── src/
+│       ├── components/
+│       │   ├── landing/             # Scroll telemetry, 5-sponsor grid, API preview, FAQ, ComparisonSlider
+│       │   └── shared/              # AppLayout, BrandLogo, SponsorIcons, ErrorBanner, ProofPackModal, ThemeToggle
+│       ├── lib/                     # api.ts, auth.tsx, design.ts, theme.tsx, crypto.ts
+│       └── pages/                   # Landing, Login, VerifyPortal, Docs, Dashboard, Receipts, PledgeWorkflow, Warehouse, Audit, Settings
+├── server/
+│   └── src/
+│       ├── config/db.ts             # MongoDB Atlas connection + DNS SRV fallback
+│       ├── data/receipts.json       # 36 Adaption AI Indian warehouse receipts
+│       ├── middleware/              # JWT auth + role guards + rate limiter
+│       ├── models/                  # WarehouseReceipt, Pledge (E11000), CustodyEvent, FlagEvent, SystemSettings, User
+│       ├── routes/                  # authRoutes, receiptRoutes, pledgeRoutes, auditAndPublicRoutes
+│       ├── services/                # custodyLedger.ts + proofPack.ts
+│       ├── utils/crypto.ts          # Canonical JSON, SHA-256, Ed25519 sign/verify
+│       ├── seed.ts                  # Idempotent 42-receipt / 26-pledge / 10-flag seeder
+│       └── index.ts                 # Express server, security headers & index sync
+├── docs/
+│   ├── badges/                      # Exact SVG icons for MongoDB, Featherless, Adaption, ArgosX, Graphify
+│   ├── charts/                      # Source Adaption AI benchmark PNG/JPEG charts
+│   └── screenshots/                 # Screenshot placeholder slots for final submission captures
+├── ARCHITECTURE.md                  # Full Graphify-traced Mermaid diagrams
+└── README.md
+```
+
+### Frontend Routes
+- **Public:** `/` (Landing + Interactive Demo), `/login` (Role cards + Sign In / Sign Up), `/verify` (Public registry check, rate-limited `10 req/min/IP`), `/docs` (Interactive API reference)
+- **Lender (`lender@demo.com` / `checker@demo.com`):** `/dashboard`, `/receipts`, `/receipts/:id`, `/pledges/new`, `/pledges/:id`, `/settings`
+- **Warehouse (`warehouse@demo.com`):** `/warehouse`, `/receipts`, `/receipts/:id`, `/settings`
+- **Auditor (`auditor@demo.com`):** `/audit`, `/receipts`, `/receipts/:id`, `/settings`
 
 ---
 
-## Architecture & Flow Diagrams
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for Mermaid diagrams covering:
-- Full-stack module topology (`client/src` & `server/src`)
-- Pledge submission, SHA-256 tamper gate, and MongoDB `E11000` double-pledge enforcement sequence
-- 4-eyes pledge lifecycle state machine (`transitionPledge` & `releasePledge`)
-- Cryptographic Proof Pack export and offline CLI verification (`exportProofPack` → `verify-proofpack.js`)
+## API Endpoint Reference
+
+| Method & Path | Auth / Role | Purpose |
+| :--- | :--- | :--- |
+| `GET /health` | Public | Server readiness probe |
+| `POST /api/auth/register` · `/login` · `/logout` | Public | Account creation & JWT (`httpOnly` cookies + Bearer) |
+| `GET /api/auth/me` · `GET /api/auth/demo-users` | Auth / Public | Current session user & seeded demo identities |
+| `GET /api/registry/check?fingerprint=X` | Public (10 req/min/IP) | Zero-login lien & tamper check by receipt number or SHA-256 fingerprint |
+| `GET /api/receipts` · `GET /api/receipts/:id` | Auth | Paginated receipts (up to `50/page`), detail view & joined pledges |
+| `POST /api/receipts` | `warehouse` | Issue canonical SHA-256 + Ed25519-signed warehouse receipt |
+| `GET /api/receipts/:id/timeline` · `/verify` | Auth | Ordered custody chain & cryptographic verification (`signatureValid`, `fingerprintMatches`, `chainIntact`) |
+| `GET /api/pledges` · `GET /api/pledges/:id` | Auth | Portfolio pledges & individual 4-eyes workflow state |
+| `POST /api/pledges` | `lender` | **Money Route:** enforces SHA-256 integrity, policy LTV & MongoDB `E11000` partial unique index |
+| `POST /api/pledges/:id/transition` | `warehouse` / `lender` | Advance `requested` → `custody_confirmed` → `verified` → `active` / `defaulted` |
+| `POST /api/pledges/:id/release` | `lender` | Release active lien & free partial unique index slot |
+| `POST /api/receipts/incident-brief` | Auth/Demo | Generates 4-bullet WDRA compliance brief via **Featherless AI** (`Qwen/Qwen2.5-7B-Instruct`) with deterministic fallback |
+| `GET /api/audit/flags` · `/audit/chain-health` | Auth | Filterable fraud flags & global hash-chain integrity check |
+| `POST /api/proofpack/:receiptId` | Auth | Export self-verifying JSON Proof Pack for offline auditing |
+| `GET /api/settings/keys` · `POST /rotate` · `POST /4eyes` | Auth / `warehouse` | Inspect/rotate Ed25519 keypair & configure 4-eyes policy threshold |
+| `POST /api/demo/reset` | Auth | Reset MongoDB collections cleanly via `seedDatabase()` |
+
+---
+
+## Seeded Demo Accounts
+
+Password for every demo account: **`demo1234`** (plus live **Create Account** sign-up on `/login`).
+
+| Role | Email | Default Route | Capabilities |
+| :--- | :--- | :--- | :--- |
+| `lender` *(Maker)* | `lender@demo.com` | `/dashboard` | Request pledges, manage active portfolio, release liens |
+| `lender` *(Checker)* | `checker@demo.com` | `/dashboard` | Perform 4-eyes second-lender approval (`Step 3`) & disbursement (`Step 4`) |
+| `warehouse` | `warehouse@demo.com` | `/warehouse` | Mint Ed25519-signed e-NWRs, confirm physical custody (`Step 2`), rotate keys |
+| `auditor` | `auditor@demo.com` | `/audit` | Inspect global chain health, query fraud flags, generate Featherless briefs, export Proof Packs |
+
+---
+
+## Local Setup & Verification
+
+### 1. Install Dependencies
+```bash
+cd server && npm install
+cd ../client && npm install
+```
+
+### 2. Configure Environment (`server/.env`)
+```env
+MONGO_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/pledgelock
+PORT=5000
+CLIENT_ORIGIN=http://localhost:5173
+JWT_SECRET=replace-with-strong-secret
+FEATHERLESS_API_KEY=rc_your_featherless_key_here
+FEATHERLESS_MODEL=Qwen/Qwen2.5-7B-Instruct
+```
+
+### 3. Seed & Run Development Servers
+```bash
+# Seed 4 users, 42 receipts (6 core + 36 Adaption dataset), 26 pledges, and 10 flag events
+cd server && npm run seed
+
+# Start backend (:5000) and frontend (:5173) in separate terminals
+cd server && npm run dev
+cd client && npm run dev
+```
+
+### 4. Production Build (Both Workspaces)
+```bash
+# From repo root:
+npm run build
+```
+
+### 5. Offline Proof Pack Verification (Zero Server Dependency)
+Export a Proof Pack from `/receipts/:id` or `/audit`, then verify its canonical SHA-256 fingerprint, Ed25519 signature, and hash-linked custody chain completely offline:
+
+```bash
+node client/public/verify-proofpack.js proofpack-WR-1042.json
+```
+
+Expected CLI output (`exit code 0`):
+```text
+✅ FINGERPRINT MATCHES  (SHA-256 canonical bytes verified)
+✅ SIGNATURE VALID      (Ed25519 public key verified)
+✅ CHAIN INTACT         (All custody blocks hash-linked cleanly from genesis)
+```

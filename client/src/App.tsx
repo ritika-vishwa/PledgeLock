@@ -70,7 +70,7 @@ export default function App() {
                 <Route
                   path="/pledges/new"
                   element={
-                    <RoleGuard>
+                    <RoleGuard allowed={['lender']}>
                       <PledgeWorkflowPage />
                     </RoleGuard>
                   }

@@ -89,6 +89,26 @@ export default function DashboardPage() {
       p.status === 'requested',
   );
 
+  const isCheckerUser =
+    user?.email.toLowerCase().includes('checker') ||
+    user?.name.toLowerCase().includes('checker');
+
+  const getPendingActionLabel = (p: Pledge): { label: string; awaitsOtherRole: boolean } => {
+    if (p.status === 'requested') {
+      return { label: 'Awaiting Warehouse', awaitsOtherRole: true };
+    }
+    if (p.status === 'custody_confirmed') {
+      return {
+        label: p.makerUserId === user?.id ? 'Awaiting Checker' : '4-Eyes Verify →',
+        awaitsOtherRole: p.makerUserId === user?.id,
+      };
+    }
+    return {
+      label: isCheckerUser ? 'Disburse & Activate →' : 'Disburse / View →',
+      awaitsOtherRole: false,
+    };
+  };
+
   const pagedActive = (pledgesQuery.data?.pledges ?? []).filter((p) => p.status === 'active');
   const recentFlags = (flagsQuery.data?.flags ?? []).slice(0, 5);
   const loading = pledgesQuery.isLoading || activeAllQuery.isLoading;
@@ -202,9 +222,9 @@ export default function DashboardPage() {
       <Card className="mt-3.5">
         <CardHeader className="flex-row items-center justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-ink">Pending my action</h2>
+            <h2 className="text-sm font-semibold text-ink">In-flight pledges &amp; approvals</h2>
             <p className="text-xs text-dim">
-              In-flight pledges awaiting custody confirmation, 4-eyes verification, or disbursement
+              Track warehouse custody sign-off, 4-eyes checker verification, and final disbursement
             </p>
           </div>
           <span className="font-mono text-[9px] text-subtle">01 / QUEUE</span>
@@ -255,11 +275,19 @@ export default function DashboardPage() {
                         {daysSince(p.pledgedAt)}d
                       </td>
                       <td className="px-5 py-4 text-right">
-                        <Link to={`/pledges/${p._id}`}>
-                          <Button size="sm" variant="secondary">
-                            Open Workflow
-                          </Button>
-                        </Link>
+                        {(() => {
+                          const action = getPendingActionLabel(p);
+                          return (
+                            <Link to={`/pledges/${p._id}`}>
+                              <Button
+                                size="sm"
+                                variant={action.awaitsOtherRole ? 'secondary' : 'primary'}
+                              >
+                                {action.label}
+                              </Button>
+                            </Link>
+                          );
+                        })()}
                       </td>
                     </tr>
                   ))}

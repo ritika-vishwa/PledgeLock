@@ -71,12 +71,33 @@ export default function SettingsPage() {
     fourEyesMutation.mutate();
   };
 
+  const isWarehouse = user?.role === 'warehouse';
+  const isLender = user?.role === 'lender';
+
   return (
     <AppLayout>
       <PageHeader
-        eyebrow="WORKSPACE / SETTINGS"
-        title="Key & Policy Settings"
-        description="Manage warehouse ed25519 signing keys and institutional 4-eyes approval thresholds."
+        eyebrow={
+          isWarehouse
+            ? 'WAREHOUSE / KEY MANAGEMENT'
+            : isLender
+              ? 'LENDER / CREDIT POLICY'
+              : 'AUDITOR / READ-ONLY GOVERNANCE'
+        }
+        title={
+          isWarehouse
+            ? 'Signing Key & Custody Governance'
+            : isLender
+              ? '4-Eyes Credit Policy & Public Keys'
+              : 'Key & 4-Eyes Policy Audit'
+        }
+        description={
+          isWarehouse
+            ? 'Manage warehouse ed25519 signing keys used on canonical receipt issuance and inspect active credit policy.'
+            : isLender
+              ? 'Configure dual-control 4-eyes approval thresholds and verify the active warehouse ed25519 public key.'
+              : 'Read-only inspection of warehouse signing key provenance and institutional 4-eyes credit policy.'
+        }
       />
 
       {error && (
@@ -105,10 +126,14 @@ export default function SettingsPage() {
                   </p>
                 </div>
               </div>
-              {user?.role === 'warehouse' && (
+              {isWarehouse ? (
                 <Button variant="danger" size="sm" onClick={() => setRotateOpen(true)}>
                   Rotate key
                 </Button>
+              ) : (
+                <span className="border border-line-strong bg-panel px-2.5 py-1 font-mono text-[9px] font-semibold tracking-[0.06em] text-subtle uppercase">
+                  WAREHOUSE ONLY · READ-ONLY
+                </span>
               )}
             </div>
 
@@ -149,16 +174,23 @@ export default function SettingsPage() {
           </Card>
 
           <Card>
-            <div className="flex items-center gap-3 border-b border-line px-5 py-4">
-              <span className="flex h-9 w-9 items-center justify-center border border-accent/25 bg-accent/[0.08] text-accent">
-                <ShieldCheck className="h-4 w-4" />
-              </span>
-              <div>
-                <h2 className="text-sm font-semibold text-ink">4-eyes configuration</h2>
-                <p className="text-xs text-dim">
-                  Dual-control maker/checker policy for high-value collateral pledges
-                </p>
+            <div className="flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center border border-accent/25 bg-accent/[0.08] text-accent">
+                  <ShieldCheck className="h-4 w-4" />
+                </span>
+                <div>
+                  <h2 className="text-sm font-semibold text-ink">4-eyes configuration</h2>
+                  <p className="text-xs text-dim">
+                    Dual-control maker/checker policy for high-value collateral pledges
+                  </p>
+                </div>
               </div>
+              {!isLender && (
+                <span className="border border-line-strong bg-panel px-2.5 py-1 font-mono text-[9px] font-semibold tracking-[0.06em] text-subtle uppercase">
+                  LENDER POLICY · READ-ONLY
+                </span>
+              )}
             </div>
 
             <CardContent className="p-5">
@@ -175,8 +207,9 @@ export default function SettingsPage() {
                   <input
                     type="checkbox"
                     checked={fourEyesEnabled}
+                    disabled={!isLender}
                     onChange={(e) => setFourEyesEnabled(e.target.checked)}
-                    className="h-4 w-4 accent-accent"
+                    className="h-4 w-4 accent-accent disabled:opacity-60"
                   />
                 </label>
 
@@ -192,22 +225,29 @@ export default function SettingsPage() {
                     type="number"
                     min={0}
                     value={thresholdINR}
+                    disabled={!isLender}
                     onChange={(e) => setThresholdINR(e.target.value)}
-                    className="font-mono"
+                    className="font-mono disabled:opacity-60"
                   />
                 </div>
 
-                <div className="flex items-center gap-4">
-                  <Button type="submit" disabled={fourEyesMutation.isPending}>
-                    {fourEyesMutation.isPending ? 'Saving…' : 'Save 4-eyes policy'}
-                  </Button>
-                  {savedNotice && (
-                    <span className="flex items-center gap-1.5 font-mono text-[11px] text-accent">
-                      <CheckCircle2 className="h-4 w-4" />
-                      Policy updated
-                    </span>
-                  )}
-                </div>
+                {isLender ? (
+                  <div className="flex items-center gap-4">
+                    <Button type="submit" disabled={fourEyesMutation.isPending}>
+                      {fourEyesMutation.isPending ? 'Saving…' : 'Save 4-eyes policy'}
+                    </Button>
+                    {savedNotice && (
+                      <span className="flex items-center gap-1.5 font-mono text-[11px] text-accent">
+                        <CheckCircle2 className="h-4 w-4" />
+                        Policy updated
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <p className="font-mono text-[10px] text-subtle">
+                    Managed by Lender Credit Policy (read-only view for {user?.role ?? 'observer'}).
+                  </p>
+                )}
               </form>
             </CardContent>
           </Card>

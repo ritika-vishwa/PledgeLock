@@ -116,7 +116,11 @@ export default function ReceiptsListPage() {
             <div>
               <h2 className="text-sm font-semibold text-ink">Warehouse receipts</h2>
               <p className="mt-1 text-xs text-dim">
-                Search receipts, inspect cryptographic chains, or initiate a pledge workflow
+                {user?.role === 'lender'
+                  ? 'Search e-NWRs, initiate or test pledge workflows, re-pledge released collateral, and inspect chains'
+                  : user?.role === 'warehouse'
+                    ? 'Review godown inventory, handle in-flight custody confirmations, and verify fingerprints'
+                    : 'Audit cryptographic custody chains, inspect fraud flags, and export offline Proof Packs'}
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -208,12 +212,30 @@ export default function ReceiptsListPage() {
                         </td>
                         <td className="px-5 py-4 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-3">
-                            {user?.role === 'lender' && r.status === 'available' && (
+                            {user?.role === 'lender' &&
+                              (r.status === 'available' || r.status === 'released') && (
+                                <Link
+                                  to={`/pledges/new?receiptId=${r.receiptNumber}`}
+                                  className="border border-accent/40 bg-accent/10 px-2.5 py-1 font-mono text-[9px] font-semibold text-accent hover:bg-accent/20"
+                                >
+                                  {r.status === 'released' ? 'Re-Pledge' : 'Pledge'}
+                                </Link>
+                              )}
+                            {user?.role === 'lender' &&
+                              (r.status === 'pledged' || r.status === 'in_flight') && (
+                                <Link
+                                  to={`/pledges/new?receiptId=${r.receiptNumber}`}
+                                  className="border border-[#f43f5e]/40 bg-[#f43f5e]/10 px-2.5 py-1 font-mono text-[9px] font-semibold text-[#f43f5e] hover:bg-[#f43f5e]/20"
+                                >
+                                  Test 2nd Pledge
+                                </Link>
+                              )}
+                            {user?.role === 'warehouse' && r.status === 'in_flight' && (
                               <Link
-                                to={`/pledges/new?receiptId=${r.receiptNumber}`}
-                                className="border border-line-strong bg-panel px-2.5 py-1 font-mono text-[9px] text-ink hover:border-accent hover:text-accent"
+                                to="/warehouse"
+                                className="border border-line-strong bg-panel px-2.5 py-1 font-mono text-[9px] font-semibold text-ink hover:border-accent hover:text-accent"
                               >
-                                Pledge
+                                Confirm Custody
                               </Link>
                             )}
                             <Link

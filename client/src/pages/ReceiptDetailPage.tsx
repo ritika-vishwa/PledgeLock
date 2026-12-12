@@ -109,10 +109,46 @@ export default function ReceiptDetailPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              {user?.role === 'lender' && (
-                <Link to={`/pledges/new?receiptId=${detail.receipt.receiptNumber}`}>
-                  <Button>Request Pledge</Button>
-                </Link>
+              {user?.role === 'lender' &&
+                (detail.receipt.status === 'available' || detail.receipt.status === 'released') && (
+                  <Link to={`/pledges/new?receiptId=${detail.receipt.receiptNumber}`}>
+                    <Button>
+                      {detail.receipt.status === 'released'
+                        ? 'Re-Pledge Receipt'
+                        : 'Request Pledge'}
+                    </Button>
+                  </Link>
+                )}
+
+              {user?.role === 'lender' &&
+                (detail.receipt.status === 'pledged' || detail.receipt.status === 'in_flight') && (
+                  <>
+                    <Link to={`/pledges/new?receiptId=${detail.receipt.receiptNumber}`}>
+                      <Button variant="danger">Test 2nd Pledge (E11000)</Button>
+                    </Link>
+                    {detail.receipt.activePledge && (
+                      <Link to={`/pledges/${detail.receipt.activePledge._id}`}>
+                        <Button variant="secondary">Open Active Pledge →</Button>
+                      </Link>
+                    )}
+                  </>
+                )}
+
+              {user?.role === 'warehouse' &&
+                (() => {
+                  const requested = detail.pledges.find((p) => p.status === 'requested');
+                  return requested ? (
+                    <Link to={`/pledges/${requested._id}`}>
+                      <Button>Confirm Physical Custody →</Button>
+                    </Link>
+                  ) : null;
+                })()}
+
+              {user?.role === 'auditor' && (
+                <Button onClick={() => setProofOpen(true)}>
+                  <Download className="h-4 w-4" />
+                  Export Proof Pack
+                </Button>
               )}
 
               <DropdownMenu

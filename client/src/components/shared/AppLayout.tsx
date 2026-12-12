@@ -34,19 +34,50 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
   const rawLinks = user
     ? [
-        ...(user.role === 'lender' ? [{ to: '/dashboard', label: 'Dashboard' }] : []),
-        ...(user.role === 'warehouse' ? [{ to: '/warehouse', label: 'Warehouse' }] : []),
-        ...(user.role === 'auditor' ? [{ to: '/audit', label: 'Audit Console' }] : []),
-        { to: '/receipts', label: 'Receipts' },
-        ...(user.role === 'lender' ? [{ to: '/pledges/new', label: 'Pledge Terminal' }] : []),
-        { to: '/verify', label: 'Verify' },
-        { to: '/docs', label: 'API Docs' },
-        { to: '/settings', label: 'Settings' },
+        ...(user.role === 'lender'
+          ? [
+              { to: '/dashboard', label: 'Portfolio' },
+              { to: '/pledges/new', label: 'Pledge Terminal' },
+              { to: '/receipts', label: 'Receipts' },
+              { to: '/verify', label: 'Registry Check' },
+              { to: '/docs', label: 'API Docs' },
+              { to: '/settings', label: 'Policy Settings' },
+            ]
+          : []),
+        ...(user.role === 'warehouse'
+          ? [
+              { to: '/warehouse', label: 'Warehouse Console' },
+              { to: '/receipts', label: 'Godown Receipts' },
+              { to: '/verify', label: 'Registry Check' },
+              { to: '/docs', label: 'API Docs' },
+              { to: '/settings', label: 'Key Settings' },
+            ]
+          : []),
+        ...(user.role === 'auditor'
+          ? [
+              { to: '/audit', label: 'Audit Console' },
+              { to: '/receipts', label: 'Receipts Audit' },
+              { to: '/verify', label: 'Registry Check' },
+              { to: '/docs', label: 'API Docs' },
+              { to: '/settings', label: 'Governance Audit' },
+            ]
+          : []),
       ]
     : [
         { to: '/verify', label: 'Verify' },
         { to: '/docs', label: 'API Docs' },
       ];
+
+  const roleBadgeLabel =
+    user?.role === 'lender'
+      ? user.email.toLowerCase().includes('checker') || user.name.toLowerCase().includes('checker')
+        ? 'LENDER · CHECKER'
+        : 'LENDER · MAKER'
+      : user?.role === 'warehouse'
+        ? 'WAREHOUSE CUSTODIAN'
+        : user?.role === 'auditor'
+          ? 'AUDITOR · READ-ONLY'
+          : '';
 
   const navLinks: NavLinkItem[] = rawLinks.map((item, idx) => ({
     ...item,
@@ -132,7 +163,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 <span className="h-[7px] w-[7px] rounded-full bg-accent" />
                 <span className="text-[11px] font-semibold text-ink">{user.name}</span>
                 <span className="font-mono text-[9px] tracking-[0.06em] text-subtle uppercase">
-                  {user.role}
+                  {roleBadgeLabel}
                 </span>
               </div>
 

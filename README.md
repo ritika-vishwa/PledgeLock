@@ -1,13 +1,21 @@
 <div align="center">
 
-<img src="./client/public/pledgelock-logo.jpg" alt="PledgeLock Logo" width="84" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./client/public/pledgelock-logo.jpg" />
+  <source media="(prefers-color-scheme: light)" srcset="./client/public/pledgelock-logo-light.jpg" />
+  <img src="./client/public/pledgelock-logo-light.jpg" alt="PledgeLock Logo" width="84" />
+</picture>
 
 # PledgeLock
 
 ### *The second pledge cannot commit.*
 
 <a href="https://github.com/ritika-vishwa/PledgeLock">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=17&pause=1300&color=10B981&center=true&vCenter=true&width=780&lines=The+second+pledge+cannot+commit.;Enforced+by+MongoDB+Partial+Unique+Index+(E11000).;Canonical+SHA-256+%2B+Ed25519+Tamper+Detection.;Offline+verify-proofpack.js+Cryptographic+Audits." alt="PledgeLock Typing Animation" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=17&pause=1300&color=10B981&center=true&vCenter=true&width=780&lines=The+second+pledge+cannot+commit.;Enforced+by+MongoDB+Partial+Unique+Index+(E11000).;Canonical+SHA-256+%2B+Ed25519+Tamper+Detection.;Offline+verify-proofpack.js+Cryptographic+Audits." />
+    <source media="(prefers-color-scheme: light)" srcset="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=17&pause=1300&color=047857&center=true&vCenter=true&width=780&lines=The+second+pledge+cannot+commit.;Enforced+by+MongoDB+Partial+Unique+Index+(E11000).;Canonical+SHA-256+%2B+Ed25519+Tamper+Detection.;Offline+verify-proofpack.js+Cryptographic+Audits." />
+    <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=17&pause=1300&color=047857&center=true&vCenter=true&width=780&lines=The+second+pledge+cannot+commit.;Enforced+by+MongoDB+Partial+Unique+Index+(E11000).;Canonical+SHA-256+%2B+Ed25519+Tamper+Detection.;Offline+verify-proofpack.js+Cryptographic+Audits." alt="PledgeLock Typing Animation" />
+  </picture>
 </a>
 
 <p>
@@ -15,13 +23,13 @@
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/React-19-09090B?style=for-the-badge&logo=react&logoColor=10B981" alt="React 19" />
-  <img src="https://img.shields.io/badge/TypeScript-Strict-09090B?style=for-the-badge&logo=typescript&logoColor=10B981" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Vite-6-09090B?style=for-the-badge&logo=vite&logoColor=10B981" alt="Vite" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-09090B?style=for-the-badge&logo=tailwindcss&logoColor=10B981" alt="Tailwind CSS v4" />
-  <img src="https://img.shields.io/badge/Node.js_%2B_Express-ESM-09090B?style=for-the-badge&logo=nodedotjs&logoColor=10B981" alt="Node.js Express" />
-  <img src="https://img.shields.io/badge/MongoDB_Atlas-Partial_Unique_Index-09090B?style=for-the-badge&logo=mongodb&logoColor=10B981" alt="MongoDB Atlas" />
-  <img src="https://img.shields.io/badge/Crypto-SHA256_%2B_Ed25519-09090B?style=for-the-badge&logo=letsencrypt&logoColor=10B981" alt="SHA-256 and Ed25519" />
+  <img src="https://img.shields.io/badge/React-19-047857?style=for-the-badge&logo=react&logoColor=047857&labelColor=F1F5F9" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-Strict-047857?style=for-the-badge&logo=typescript&logoColor=047857&labelColor=F1F5F9" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vite-6-047857?style=for-the-badge&logo=vite&logoColor=047857&labelColor=F1F5F9" alt="Vite" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-047857?style=for-the-badge&logo=tailwindcss&logoColor=047857&labelColor=F1F5F9" alt="Tailwind CSS v4" />
+  <img src="https://img.shields.io/badge/Node.js_%2B_Express-ESM-047857?style=for-the-badge&logo=nodedotjs&logoColor=047857&labelColor=F1F5F9" alt="Node.js Express" />
+  <img src="https://img.shields.io/badge/MongoDB_Atlas-Partial_Unique_Index-047857?style=for-the-badge&logo=mongodb&logoColor=047857&labelColor=F1F5F9" alt="MongoDB Atlas" />
+  <img src="https://img.shields.io/badge/Crypto-SHA256_%2B_Ed25519-047857?style=for-the-badge&logo=letsencrypt&logoColor=047857&labelColor=F1F5F9" alt="SHA-256 and Ed25519" />
 </p>
 
 <p>

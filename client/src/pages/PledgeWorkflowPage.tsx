@@ -223,7 +223,14 @@ export default function PledgeWorkflowPage() {
 
       {error && (
         <div className="mb-6">
-          <ErrorBanner error={error} onDismiss={() => setError(null)} />
+          <ErrorBanner
+            error={error}
+            incidentContext={{
+              receiptNumber: activeReceiptObj?.receiptNumber ?? selectedReceipt,
+              actorName: user?.name,
+            }}
+            onDismiss={() => setError(null)}
+          />
         </div>
       )}
 

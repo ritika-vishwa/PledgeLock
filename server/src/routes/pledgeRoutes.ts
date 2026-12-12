@@ -622,4 +622,113 @@ router.post(
   },
 );
 
+interface IncidentBriefRequestBody {
+  code?: string;
+  receiptNumber?: string;
+  actorName?: string;
+  existingPledge?: {
+    lenderName?: string;
+    lenderOrgName?: string;
+    loanAmountINR?: number;
+    amount?: number;
+  } | null;
+  fieldDiff?: unknown;
+  detail?: Record<string, unknown>;
+  timestamp?: string;
+}
+
+interface FeatherlessChatResponse {
+  choices?: Array<{
+    message?: {
+      content?: string;
+    };
+  }>;
+}
+
+router.post('/receipts/incident-brief', async (req, res) => {
+  const body = (req.body ?? {}) as IncidentBriefRequestBody;
+  const code = String(body.code ?? 'DOUBLE_PLEDGE_DETECTED');
+  const receiptNumber = String(body.receiptNumber ?? body.detail?.receiptNumber ?? 'WR-UNKNOWN');
+  const actorName = String(body.actorName ?? 'Requesting Lender');
+  const timestamp = String(body.timestamp ?? new Date().toISOString());
+
+  const priorLender =
+    body.existingPledge?.lenderName ??
+    body.existingPledge?.lenderOrgName ??
+    (typeof body.detail?.lenderOrgName === 'string' ? body.detail.lenderOrgName : undefined);
+
+  const priorAmountRaw =
+    body.existingPledge?.loanAmountINR ??
+    body.existingPledge?.amount ??
+    (typeof body.detail?.amount === 'number' ? body.detail.amount : undefined);
+
+  const isDoublePledge = code === 'DOUBLE_PLEDGE_DETECTED';
+
+  const fallbackBrief = [
+    `• Incident Type: ${
+      isDoublePledge
+        ? 'Attempted Double-Pledge (Blocked by MongoDB Partial Unique Index E11000)'
+        : 'Collateral Tampering (Blocked by SHA-256 Genesis Hash Mismatch)'
+    }`,
+    `• Asset & Actor: Receipt ${receiptNumber} flagged during submission by ${actorName} at ${timestamp}.`,
+    priorLender
+      ? `• Prior Encumbrance: Active lien already held by ${priorLender}${
+          typeof priorAmountRaw === 'number'
+            ? ` (₹${priorAmountRaw.toLocaleString('en-IN')})`
+            : ''
+        }.`
+      : '• Integrity Discrepancy: Submitted collateral fields diverged from the immutable warehouse genesis fingerprint.',
+    '• Recommended WDRA Action: Freeze depository account for review and retain the hash-linked CustodyEvent log as statutory audit evidence.',
+  ].join('\n');
+
+  if (!process.env.FEATHERLESS_API_KEY) {
+    res.json({ brief: fallbackBrief, source: 'deterministic-fallback' });
+    return;
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+
+  try {
+    const response = await fetch('https://api.featherless.ai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${process.env.FEATHERLESS_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model: process.env.FEATHERLESS_MODEL || 'Qwen/Qwen2.5-7B-Instruct',
+        temperature: 0.2,
+        max_tokens: 220,
+        messages: [
+          {
+            role: 'system',
+            content:
+              'You are a WDRA banking compliance officer. Write a crisp 4-bullet regulatory incident brief for a blocked warehouse receipt fraud attempt. Be factual, concise, and use INR formatting.',
+          },
+          {
+            role: 'user',
+            content: `Generate an incident brief for this blocked event: ${JSON.stringify(body)}`,
+          },
+        ],
+      }),
+      signal: controller.signal,
+    });
+
+    clearTimeout(timeout);
+
+    if (!response.ok) {
+      throw new Error(`Featherless HTTP ${response.status}`);
+    }
+
+    const data = (await response.json()) as FeatherlessChatResponse;
+    const brief = data.choices?.[0]?.message?.content?.trim() || fallbackBrief;
+
+    res.json({ brief, source: 'featherless-ai' });
+  } catch {
+    clearTimeout(timeout);
+    res.json({ brief: fallbackBrief, source: 'deterministic-fallback' });
+  }
+});
+
 export default router;

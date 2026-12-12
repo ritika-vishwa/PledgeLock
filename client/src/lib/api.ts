@@ -287,4 +287,11 @@ export const api = {
     const { data } = await http.post('/demo/reset');
     return data;
   },
+  generateIncidentBrief: async (payload: Record<string, unknown>) => {
+    const { data } = await http.post<{
+      brief: string;
+      source: 'featherless-ai' | 'deterministic-fallback';
+    }>('/receipts/incident-brief', payload);
+    return data;
+  },
 };

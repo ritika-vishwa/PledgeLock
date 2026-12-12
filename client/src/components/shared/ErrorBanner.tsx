@@ -1,20 +1,74 @@
-import { ShieldAlert } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { FileText, Loader2, ShieldAlert, Sparkles } from 'lucide-react';
+import { api } from '../../lib/api';
 import { formatDateTime, formatINR } from '../../lib/design';
 import type { ApiErrorShape } from '../../types/api';
 import { HashDisplay } from './HashDisplay';
 
+interface IncidentBriefState {
+  brief: string;
+  source: 'featherless-ai' | 'deterministic-fallback';
+}
+
 export function ErrorBanner({
   error,
+  incidentContext,
   onDismiss,
 }: {
   error: ApiErrorShape | null;
+  incidentContext?: {
+    receiptNumber?: string;
+    actorName?: string;
+  };
   onDismiss?: () => void;
 }) {
+  const [briefLoading, setBriefLoading] = useState(false);
+  const [briefResult, setBriefResult] = useState<IncidentBriefState | null>(null);
+
+  useEffect(() => {
+    setBriefResult(null);
+    setBriefLoading(false);
+  }, [error]);
+
   if (!error) return null;
 
   const isDoublePledge = error.code === 'DOUBLE_PLEDGE_DETECTED';
-  const isHashMismatch = error.code === 'RECEIPT_HASH_MISMATCH';
+  const isHashMismatch =
+    error.code === 'RECEIPT_HASH_MISMATCH' || error.code === 'INTEGRITY_HASH_MISMATCH';
+  const isInterlockError = isDoublePledge || isHashMismatch;
   const d = error.detail ?? {};
+
+  const handleGenerateBrief = async () => {
+    if (briefLoading) return;
+    setBriefLoading(true);
+    try {
+      const result = await api.generateIncidentBrief({
+        code: error.code,
+        receiptNumber: incidentContext?.receiptNumber ?? d.receiptNumber ?? 'UNKNOWN',
+        actorName: incidentContext?.actorName ?? 'Requesting Lender',
+        existingPledge: isDoublePledge
+          ? {
+              lenderName: d.lenderOrgName ? String(d.lenderOrgName) : undefined,
+              loanAmountINR: d.amount ? Number(d.amount) : undefined,
+              pledgedAt: d.pledged_at ? String(d.pledged_at) : undefined,
+            }
+          : null,
+        fieldDiff: isHashMismatch
+          ? {
+              expected_fingerprint: d.expected_fingerprint,
+              actual_fingerprint: d.actual_fingerprint,
+            }
+          : undefined,
+        detail: d,
+        timestamp: new Date().toISOString(),
+      });
+      setBriefResult(result);
+    } catch {
+      // Endpoint always attempts deterministic fallback; handle unexpected network errors quietly
+    } finally {
+      setBriefLoading(false);
+    }
+  };
 
   return (
     <div
@@ -80,6 +134,51 @@ export function ErrorBanner({
                 </div>
                 <HashDisplay hash={String(d.actual_fingerprint ?? '')} />
               </div>
+            </div>
+          )}
+
+          {isInterlockError && (
+            <div className="pt-2">
+              <button
+                type="button"
+                disabled={briefLoading}
+                onClick={() => void handleGenerateBrief()}
+                className="inline-flex items-center gap-2 border border-[#f43f5e]/45 bg-code px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.04em] text-ink transition-colors hover:border-[#f43f5e] disabled:opacity-60"
+              >
+                {briefLoading ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#f43f5e]" />
+                ) : (
+                  <FileText className="h-3.5 w-3.5 text-[#f43f5e]" />
+                )}
+                <span>
+                  {briefLoading
+                    ? 'Generating WDRA Incident Brief...'
+                    : 'Generate WDRA Incident Brief'}
+                </span>
+              </button>
+
+              {briefResult && (
+                <div className="mt-3 border border-line-strong bg-code p-3.5">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
+                    <span className="font-mono text-[9px] tracking-[0.08em] text-subtle uppercase">
+                      WDRA REGULATORY INCIDENT BRIEF
+                    </span>
+                    {briefResult.source === 'featherless-ai' ? (
+                      <span className="inline-flex items-center gap-1 border border-accent/40 bg-accent/10 px-2 py-0.5 font-mono text-[9px] font-semibold text-accent">
+                        <Sparkles className="h-2.5 w-2.5" />
+                        POWERED BY FEATHERLESS AI
+                      </span>
+                    ) : (
+                      <span className="border border-line bg-panel px-2 py-0.5 font-mono text-[9px] text-dim">
+                        DETERMINISTIC FALLBACK
+                      </span>
+                    )}
+                  </div>
+                  <div className="whitespace-pre-line font-mono text-xs leading-relaxed text-ink">
+                    {briefResult.brief}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -3,7 +3,9 @@ import {
   ArrowRight,
   ChevronDown,
   FileCheck2,
+  FileText,
   Fingerprint,
+  Loader2,
   LockKeyhole,
   ShieldAlert,
   ShieldCheck,
@@ -11,7 +13,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { submitPledge } from '../api/client';
+import { generateIncidentBrief, submitPledge } from '../api/client';
 import { SectionLabel, Status } from '../components/TopBar';
 import { computeGenesisHashClient } from '../utils/browserHash';
 import { formatINR, formatTimestamp, getRoleConfig, shortHash } from '../utils/format';
@@ -57,6 +59,11 @@ export default function PledgeTerminalPage({
   const [scenario, setScenario] = useState<ScenarioKind>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [briefLoading, setBriefLoading] = useState(false);
+  const [incidentBrief, setIncidentBrief] = useState<{
+    brief: string;
+    source: 'featherless-ai' | 'deterministic-fallback';
+  } | null>(null);
 
   // Sync form fields whenever selected receipt changes or demo is reset
   useEffect(() => {
@@ -72,8 +79,14 @@ export default function PledgeTerminalPage({
       setOutcome(null);
       setScenario(null);
       setReviewOpen(false);
+      setIncidentBrief(null);
     }
   }, [resetCounter]);
+
+  useEffect(() => {
+    setIncidentBrief(null);
+    setBriefLoading(false);
+  }, [outcome]);
 
   // Compute live SHA-256 fingerprint on every keystroke
   useEffect(() => {
@@ -185,6 +198,49 @@ export default function PledgeTerminalPage({
       : selectedReceipt.status === 'AVAILABLE'
         ? 'green'
         : 'neutral';
+
+  const renderBriefControl = (payload: Record<string, unknown>) => (
+    <div className="mt-4">
+      <button
+        type="button"
+        disabled={briefLoading}
+        onClick={async () => {
+          setBriefLoading(true);
+          try {
+            const res = await generateIncidentBrief({
+              ...payload,
+              timestamp: new Date().toISOString(),
+            });
+            setIncidentBrief(res);
+          } finally {
+            setBriefLoading(false);
+          }
+        }}
+        className="inline-flex items-center gap-2 border border-rose-500/40 bg-zinc-950 px-3 py-1.5 font-mono text-xs text-zinc-100 hover:border-rose-400 disabled:opacity-60"
+      >
+        {briefLoading ? <Loader2 size={13} className="animate-spin" /> : <FileText size={13} />}
+        {briefLoading ? 'Generating WDRA Incident Brief...' : 'Generate WDRA Incident Brief'}
+      </button>
+
+      {incidentBrief && (
+        <div className="mt-3 border border-zinc-800 bg-zinc-950 p-3.5 text-left">
+          <div className="mb-2 flex items-center justify-between border-b border-zinc-800 pb-2">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+              WDRA INCIDENT BRIEF
+            </span>
+            {incidentBrief.source === 'featherless-ai' && (
+              <span className="border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono text-[9px] text-emerald-400">
+                POWERED BY FEATHERLESS AI
+              </span>
+            )}
+          </div>
+          <div className="whitespace-pre-line font-mono text-xs leading-relaxed text-zinc-200">
+            {incidentBrief.brief}
+          </div>
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <main className="workspace wrap">
@@ -470,6 +526,13 @@ export default function PledgeTerminalPage({
               >
                 Inspect custody ledger <ArrowRight size={14} />
               </button>
+
+              {renderBriefControl({
+                code: outcome.code,
+                receiptNumber: selectedReceipt.receiptNumber,
+                actorName: roleConfig.lenderName,
+                existingPledge: outcome.existingPledge,
+              })}
             </div>
           ) : outcome.kind === 'tamper' ? (
             <div className="result-content result-error">
@@ -511,6 +574,13 @@ export default function PledgeTerminalPage({
               >
                 Inspect custody ledger <ArrowRight size={14} />
               </button>
+
+              {renderBriefControl({
+                code: outcome.code,
+                receiptNumber: selectedReceipt.receiptNumber,
+                actorName: roleConfig.lenderName,
+                fieldDiff: outcome.fieldDiff,
+              })}
             </div>
           ) : (
             <div className="result-content result-error">

@@ -115,7 +115,7 @@ sequenceDiagram
     Auth->>Route: Authenticated lender request
     Route->>Route: findReceiptByIdOrNumber(receiptRef) + load SystemSettings
 
-    rect rgb(35, 30, 38)
+    rect rgba(244, 63, 94, 0.12)
         Note over Route,Crypto: Gate 1 — Tamper & Signature Verification
         Route->>Crypto: buildCanonicalReceipt() + computeReceiptFingerprint()<br/>+ verifySignatureEd25519()
         alt actualFingerprint != receiptFingerprint OR !signatureValid
@@ -135,7 +135,7 @@ sequenceDiagram
         Route-->>UI: 409 LTV_POLICY_BREACH
     end
 
-    rect rgb(24, 38, 34)
+    rect rgba(16, 185, 129, 0.12)
         Note over Route,PledgeDB: Gate 3 — MongoDB Partial Unique Index (receiptFingerprint where status in ['requested','custody_confirmed','verified','active'])
         Route->>PledgeDB: Pledge.create(status: 'requested', receiptFingerprint, ...)
         alt MongoDB throws E11000 (Duplicate Key on In-Flight/Active Index)
@@ -191,7 +191,7 @@ stateDiagram-v2
 Traced across `client/src/components/shared/ProofPackModal.tsx`, `client/src/lib/api.ts`, `server/src/routes/auditAndPublicRoutes.ts`, and `client/public/verify-proofpack.js`.
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["ProofPackModal.tsx<br/>handleExport()"] -->|"api.exportProofPack(receiptId)"| B["api.ts<br/>POST /api/proofpack/:receiptId"]
     B --> C["auditAndPublicRoutes.ts<br/>requireAuth + findReceiptByIdOrNumber()"]
     C --> D["Query CustodyEvent[]<br/>sort(sequence: 1)"]

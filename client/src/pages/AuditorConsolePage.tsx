@@ -8,8 +8,11 @@ import {
   ChevronUp,
   Download,
   Eye,
+  FileText,
+  Loader2,
   Maximize2,
   ShieldAlert,
+  Sparkles,
   XCircle,
 } from 'lucide-react';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
@@ -96,6 +99,49 @@ export default function AuditorConsolePage() {
   const [proofOpen, setProofOpen] = useState(false);
   const [benchmarksOpen, setBenchmarksOpen] = useState(true);
   const [activeChart, setActiveChart] = useState<BenchmarkChart | null>(null);
+  const [briefLoading, setBriefLoading] = useState(false);
+  const [briefResult, setBriefResult] = useState<{
+    brief: string;
+    source: 'featherless-ai' | 'deterministic-fallback';
+  } | null>(null);
+
+  const openFlagModal = (flag: FlagEventRecord) => {
+    setBriefResult(null);
+    setBriefLoading(false);
+    setSelectedFlag(flag);
+  };
+
+  const handleGenerateFlagBrief = async () => {
+    if (!selectedFlag || briefLoading) return;
+    setBriefLoading(true);
+    try {
+      const detail = (selectedFlag.detail ?? {}) as Record<string, unknown>;
+      const prior = (detail.priorPledge ?? {}) as Record<string, unknown>;
+      const isDouble = selectedFlag.type === 'DOUBLE_PLEDGE_ATTEMPT';
+      const result = await api.generateIncidentBrief({
+        code: isDouble ? 'DOUBLE_PLEDGE_DETECTED' : selectedFlag.type,
+        receiptNumber: selectedFlag.receiptNumber,
+        actorName: selectedFlag.actorName,
+        existingPledge: isDouble
+          ? {
+              lenderOrgName:
+                typeof prior.lenderOrgName === 'string'
+                  ? prior.lenderOrgName
+                  : selectedFlag.lenderOrgName,
+              amount: typeof prior.amount === 'number' ? prior.amount : undefined,
+              pledged_at: typeof prior.pledged_at === 'string' ? prior.pledged_at : undefined,
+            }
+          : null,
+        detail,
+        timestamp: selectedFlag.timestamp,
+      });
+      setBriefResult(result);
+    } catch {
+      // Endpoint includes deterministic fallback; ignore unexpected network errors cleanly
+    } finally {
+      setBriefLoading(false);
+    }
+  };
 
   const healthQuery = useQuery({
     queryKey: ['audit', 'chain-health'],
@@ -352,7 +398,7 @@ export default function AuditorConsolePage() {
                         <Button
                           size="sm"
                           variant="secondary"
-                          onClick={() => setSelectedFlag(flag)}
+                          onClick={() => openFlagModal(flag)}
                         >
                           <Eye className="h-3.5 w-3.5" />
                           Inspect Payload
@@ -369,18 +415,74 @@ export default function AuditorConsolePage() {
 
       <Modal
         open={Boolean(selectedFlag)}
-        onClose={() => setSelectedFlag(null)}
+        onClose={() => {
+          setSelectedFlag(null);
+          setBriefResult(null);
+        }}
         title={`Flag Detail · ${selectedFlag?.receiptNumber ?? ''}`}
         description={selectedFlag?.type.replace(/_/g, ' ')}
         maxWidthClass="max-w-xl"
       >
         {selectedFlag && (
           <div className="space-y-4">
-            <pre className="max-h-80 overflow-auto border border-line bg-code p-4 font-mono text-[11px] text-ink">
+            <pre className="max-h-72 overflow-auto border border-line bg-code p-4 font-mono text-[11px] text-ink">
               {JSON.stringify(selectedFlag, null, 2)}
             </pre>
+
+            {/* Featherless AI WDRA Compliance Brief */}
+            <div className="space-y-3 border-t border-line pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-accent">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  WDRA COMPLIANCE BRIEF · FEATHERLESS AI
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void handleGenerateFlagBrief()}
+                  disabled={briefLoading}
+                  className="inline-flex items-center gap-1.5 border border-accent/40 bg-accent/10 px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-accent transition-colors hover:bg-accent/20 disabled:opacity-60"
+                >
+                  {briefLoading ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      GENERATING BRIEF...
+                    </>
+                  ) : (
+                    <>
+                      <FileText className="h-3.5 w-3.5" />
+                      {briefResult ? 'REGENERATE WDRA BRIEF' : 'GENERATE WDRA INCIDENT BRIEF'}
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {briefResult && (
+                <div className="border border-line bg-panel p-3.5">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] font-semibold text-ink">
+                      STATUTORY AUDIT SUMMARY
+                    </span>
+                    <span className="border border-accent/40 bg-accent/10 px-2 py-0.5 font-mono text-[9px] font-semibold tracking-[0.08em] text-accent">
+                      {briefResult.source === 'featherless-ai'
+                        ? 'POWERED BY FEATHERLESS AI'
+                        : 'DETERMINISTIC FALLBACK'}
+                    </span>
+                  </div>
+                  <p className="whitespace-pre-line font-mono text-[11px] leading-relaxed text-dim">
+                    {briefResult.brief}
+                  </p>
+                </div>
+              )}
+            </div>
+
             <div className="flex justify-end">
-              <Button variant="secondary" onClick={() => setSelectedFlag(null)}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setSelectedFlag(null);
+                  setBriefResult(null);
+                }}
+              >
                 Close
               </Button>
             </div>

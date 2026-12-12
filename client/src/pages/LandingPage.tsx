@@ -26,6 +26,7 @@ import { MotionShowcaseSection } from '../components/landing/MotionShowcaseSecti
 import { ScrollLitHeadline } from '../components/landing/ScrollLitHeadline';
 import { ScrollTelemetry } from '../components/landing/ScrollTelemetry';
 import { SmoothScroll } from '../components/landing/SmoothScroll';
+import { SponsorStackSection } from '../components/landing/SponsorStackSection';
 import { StakeholderTabs } from '../components/landing/StakeholderTabs';
 import { ThreatModelGrid } from '../components/landing/ThreatModelGrid';
 import { BrandLogo } from '../components/shared/BrandLogo';
@@ -156,6 +157,9 @@ export default function LandingPage() {
                 </a>
                 <a href="#threat-model" className="transition-colors hover:text-ink">
                   Security
+                </a>
+                <a href="#sponsors" className="transition-colors hover:text-ink">
+                  Sponsors
                 </a>
                 <Link to="/verify" className="transition-colors hover:text-ink">
                   Verify
@@ -505,6 +509,9 @@ export default function LandingPage() {
 
         {/* About, Mission & Product Roadmap */}
         <AboutRoadmapSection />
+
+        {/* Unified 4-Sponsor Showcase + ArgosX Scan Slot */}
+        <SponsorStackSection demoTarget={demoTarget} />
 
         {/* Live Registry Event Ticker */}
         <AuditMarquee />

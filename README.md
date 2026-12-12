@@ -10,6 +10,17 @@ PledgeLock is a warehouse-receipt collateral pledge registry that blocks two fra
 
 ---
 
+## Sponsors & Infrastructure Integrations (4 Platforms)
+
+| Sponsor / Platform | Role in PledgeLock | Where Integrated | How to Verify Live |
+| :--- | :--- | :--- | :--- |
+| **MongoDB Atlas** | Engine-level single-lien enforcement via partial unique index (`E11000`) | [`server/src/models/Pledge.ts`](./server/src/models/Pledge.ts) · [`pledgeRoutes.ts`](./server/src/routes/pledgeRoutes.ts) | Pledge an already-pledged receipt (e.g., `WR-1042`) on `/pledges/new` to trigger `409 DOUBLE_PLEDGE_DETECTED` |
+| **Featherless AI** | Serverless `Qwen/Qwen2.5-7B-Instruct` LLM compliance briefs for fraud alerts | [`POST /api/receipts/incident-brief`](./server/src/routes/pledgeRoutes.ts#L648) · [`AuditorConsolePage.tsx`](./client/src/pages/AuditorConsolePage.tsx) · [`ErrorBanner.tsx`](./client/src/components/shared/ErrorBanner.tsx) | Open `/audit` → click **Inspect Payload** on any flag → **Generate WDRA Incident Brief** (requires `FEATHERLESS_API_KEY` on server) |
+| **Adaption AI** | 36-receipt pan-India agri-warehouse fraud dataset & analytics benchmarks | [`server/src/data/receipts.json`](./server/src/data/receipts.json) · [`seed.ts`](./server/src/seed.ts) | Explore `WR-2026-0001`–`0036` on `/receipts` and the 6 benchmark charts on `/audit` |
+| **ArgosX** | Live deployment audit for security headers, WCAG AA contrast, landmarks & SEO | [`client/vercel.json`](./client/vercel.json) · [`index.ts`](./server/src/index.ts) · [`SponsorStackSection.tsx`](./client/src/components/landing/SponsorStackSection.tsx) | See the ArgosX scan placeholder on `/#sponsors` *(deployed scan screenshot/video slot)* |
+
+---
+
 ## Core Enforcement Flow (`E11000` + SHA-256)
 
 ```mermaid

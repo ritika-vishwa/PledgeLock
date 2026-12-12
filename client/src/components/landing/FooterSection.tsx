@@ -149,6 +149,11 @@ export function FooterSection({ demoTarget }: { demoTarget: string }) {
                   </a>
                 </li>
                 <li>
+                  <a href="#sponsors" className="transition-colors hover:text-ink">
+                    Sponsors
+                  </a>
+                </li>
+                <li>
                   <a
                     href="https://github.com/ritika-vishwa/PledgeLock"
                     target="_blank"

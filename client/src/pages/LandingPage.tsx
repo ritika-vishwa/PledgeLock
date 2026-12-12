@@ -103,6 +103,7 @@ export default function LandingPage() {
   const reducedMotion = useReducedMotion();
   const statsRef = useRef<HTMLElement | null>(null);
   const statsInView = useInView(statsRef, { once: true, amount: 0.4 });
+  const [showSchema, setShowSchema] = useState(false);
   const demoTarget = user ? roleHomePath(user.role) : '/login';
 
   return (
@@ -403,21 +404,40 @@ export default function LandingPage() {
 
           <ArchitectureCardsGrid />
 
-          {/* Mechanism Code Block */}
-          <div className="mt-6 grid grid-cols-1 items-center gap-8 border border-line bg-surface p-6 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <div className="font-mono text-[9px] tracking-[0.1em] text-accent">
-                THE MECHANISM
+          {/* Mechanism Block — Business-first with 1-click schema reveal & /docs link */}
+          <div className="mt-6 border border-line bg-surface p-6">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+              <div className="max-w-xl">
+                <div className="font-mono text-[9px] tracking-[0.1em] text-accent">
+                  THE MECHANISM
+                </div>
+                <ScrollLitHeadline text="Enforcement is five lines of schema. Everything else is product." />
+                <p className="mt-2 text-xs leading-relaxed text-dim">
+                  One active lien per warehouse receipt is guaranteed atomically at the database
+                  layer—eliminating race conditions across banks without manual reconciliation.
+                </p>
               </div>
-              <ScrollLitHeadline text="Enforcement is five lines of schema. Everything else is product." />
-              <p className="mt-2 text-xs leading-relaxed text-dim">
-                Application-level read-then-write checks race under concurrent submissions.
-                MongoDB&apos;s partial unique index rejects duplicates atomically at write time.
-              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowSchema((prev) => !prev)}
+                  className="inline-flex items-center gap-2 border border-line-strong bg-panel px-4 py-2 font-mono text-[10px] font-semibold tracking-[0.06em] text-ink transition-colors hover:border-accent hover:text-accent"
+                >
+                  {showSchema ? 'HIDE 5-LINE SCHEMA' : 'VIEW 5-LINE SCHEMA'}
+                </button>
+                <Link to="/docs">
+                  <Button variant="secondary" size="sm">
+                    Open API Docs <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Button>
+                </Link>
+              </div>
             </div>
-            <div className="lg:col-span-7">
-              <CodeBlock language="typescript" code={UNIQUE_INDEX_CODE} sweepOnView />
-            </div>
+
+            {showSchema && (
+              <div className="mt-5 border-t border-line pt-5">
+                <CodeBlock language="typescript" code={UNIQUE_INDEX_CODE} sweepOnView />
+              </div>
+            )}
           </div>
         </section>
 

@@ -78,22 +78,35 @@ export function ErrorBanner({
       <div className="flex items-start gap-3">
         <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#f43f5e]" />
         <div className="flex-1 space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="border border-[#f43f5e]/30 bg-code px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#e11d48] dark:text-[#f43f5e]">
-              {error.code}
-            </span>
-            {onDismiss && (
-              <button
-                type="button"
-                onClick={onDismiss}
-                className="font-mono text-[10px] text-dim hover:text-ink"
-              >
-                DISMISS
-              </button>
-            )}
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <p className="text-sm font-semibold text-ink">
+              {isDoublePledge
+                ? `Blocked: Already pledged to ${String(d.lenderOrgName ?? 'another lender')}${
+                    d.amount ? ` for ${formatINR(Number(d.amount))}` : ''
+                  }${d.pledged_at ? ` on ${formatDateTime(String(d.pledged_at))}` : ''}.`
+                : isHashMismatch
+                  ? 'Blocked: Receipt details do not match the issued cryptographic fingerprint.'
+                  : error.message}
+            </p>
+            <div className="flex items-center gap-2">
+              <span className="border border-[#f43f5e]/30 bg-code px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.06em] text-[#e11d48] dark:text-[#f43f5e]">
+                {error.code}
+              </span>
+              {onDismiss && (
+                <button
+                  type="button"
+                  onClick={onDismiss}
+                  className="font-mono text-[10px] text-dim hover:text-ink"
+                >
+                  DISMISS
+                </button>
+              )}
+            </div>
           </div>
 
-          <p className="text-xs font-semibold text-ink">{error.message}</p>
+          {(isDoublePledge || isHashMismatch) && (
+            <p className="text-xs text-dim">{error.message}</p>
+          )}
 
           {isDoublePledge && error.detail && (
             <div className="mt-3 grid grid-cols-1 gap-3 border border-[#f43f5e]/25 bg-code p-3 sm:grid-cols-3">
@@ -124,13 +137,13 @@ export function ErrorBanner({
             <div className="mt-3 grid grid-cols-1 gap-3 border border-[#f43f5e]/25 bg-code p-3 sm:grid-cols-2">
               <div>
                 <div className="mb-1 font-mono text-[9px] text-subtle uppercase">
-                  expected_fingerprint
+                  Expected Fingerprint
                 </div>
                 <HashDisplay hash={String(d.expected_fingerprint ?? '')} />
               </div>
               <div>
                 <div className="mb-1 font-mono text-[9px] text-subtle uppercase">
-                  actual_fingerprint
+                  Submitted Fingerprint
                 </div>
                 <HashDisplay hash={String(d.actual_fingerprint ?? '')} />
               </div>

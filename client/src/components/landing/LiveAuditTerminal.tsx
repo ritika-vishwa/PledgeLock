@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { RotateCcw, Terminal } from 'lucide-react';
+import { ArrowUpRight, RotateCcw, Terminal } from 'lucide-react';
 
 const COMMAND_TEXT = '$ pledgelock verify --receipt WR-1042 --strict';
 
@@ -131,14 +132,22 @@ export function LiveAuditTerminal() {
             <span className="text-zinc-300">pledgelock-cli — v1.0.4 — bash</span>
           </div>
 
-          <button
-            type="button"
-            onClick={startSequence}
-            className="inline-flex items-center gap-1.5 border border-white/10 bg-[#09090B] px-2.5 py-1 font-mono text-[10px] tracking-[0.06em] text-zinc-300 transition-colors hover:border-[#10B981]/60 hover:text-[#10B981]"
-          >
-            <RotateCcw className="h-3 w-3" />
-            RE-RUN CHECK
-          </button>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/docs"
+              className="inline-flex items-center gap-1 border border-white/10 bg-[#09090B] px-2.5 py-1 font-mono text-[10px] tracking-[0.06em] text-zinc-400 transition-colors hover:border-[#10B981]/60 hover:text-[#10B981]"
+            >
+              API SPEC <ArrowUpRight className="h-3 w-3" />
+            </Link>
+            <button
+              type="button"
+              onClick={startSequence}
+              className="inline-flex items-center gap-1.5 border border-white/10 bg-[#09090B] px-2.5 py-1 font-mono text-[10px] tracking-[0.06em] text-zinc-300 transition-colors hover:border-[#10B981]/60 hover:text-[#10B981]"
+            >
+              <RotateCcw className="h-3 w-3" />
+              RE-RUN CHECK
+            </button>
+          </div>
         </div>
 
         {/* Terminal Body (fixed min-height prevents layout shift during typing) */}

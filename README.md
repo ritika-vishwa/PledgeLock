@@ -76,3 +76,12 @@ It independently recomputes the canonical SHA-256 fingerprint, verifies the `ed2
 ## Routes
 - **Public:** `/` (Landing), `/login` (Role cards + Sign In / Sign Up), `/verify` (Public registry check, rate-limited 10 req/min/IP), `/docs` (API portal)
 - **Authenticated:** `/dashboard`, `/receipts`, `/receipts/:id`, `/pledges/new`, `/pledges/:id`, `/warehouse`, `/audit`, `/settings`
+
+---
+
+## Architecture & Flow Diagrams
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for Mermaid diagrams covering:
+- Full-stack module topology (`client/src` & `server/src`)
+- Pledge submission, SHA-256 tamper gate, and MongoDB `E11000` double-pledge enforcement sequence
+- 4-eyes pledge lifecycle state machine (`transitionPledge` & `releasePledge`)
+- Cryptographic Proof Pack export and offline CLI verification (`exportProofPack` → `verify-proofpack.js`)

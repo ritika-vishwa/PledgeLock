@@ -396,10 +396,8 @@ export function MotionShowcaseSection({ demoTarget }: { demoTarget: string }) {
                 }}
                 className={`relative flex flex-col justify-center overflow-hidden p-5 text-left transition-all duration-300 ${
                   isActive
-                    ? 'bg-accent/[0.06] opacity-100'
-                    : viewMode === 'video'
-                      ? 'opacity-85 hover:bg-panel/40 hover:opacity-100'
-                      : 'opacity-50 hover:bg-panel/40 hover:opacity-80'
+                    ? 'bg-accent/[0.06]'
+                    : 'bg-surface hover:bg-panel/40'
                 }`}
               >
                 {isActive && (

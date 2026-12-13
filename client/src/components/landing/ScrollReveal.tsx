@@ -79,7 +79,6 @@ export function ScrollScaleFrame({
   });
 
   const scale = useTransform(scrollYProgress, [0, 1], [0.92, 1]);
-  const opacity = useTransform(scrollYProgress, [0, 0.85], [0.35, 1]);
   const y = useTransform(scrollYProgress, [0, 1], [48, 0]);
 
   if (reducedMotion) {
@@ -88,7 +87,7 @@ export function ScrollScaleFrame({
 
   return (
     <div ref={ref} className={className}>
-      <motion.div style={{ scale, opacity, y }} className="will-change-transform">
+      <motion.div style={{ scale, y }} className="will-change-transform">
         {children}
       </motion.div>
     </div>

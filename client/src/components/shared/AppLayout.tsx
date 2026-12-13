@@ -201,12 +201,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
       </header>
 
       {/* Row 2: Numbered Sub-Navigation Bar */}
-      <div className="border-b border-line bg-subnav/95 backdrop-blur-sm">
+      <nav
+        aria-label="Workspace navigation"
+        className="border-b border-line bg-subnav/95 backdrop-blur-sm"
+      >
         <div className="mx-auto flex h-[51px] w-[min(1380px,calc(100%-40px))] items-center justify-between lg:w-[min(1380px,calc(100%-96px))]">
-          <nav
-            className="flex h-full items-stretch gap-6 overflow-x-auto sm:gap-8"
-            aria-label="Workspace navigation"
-          >
+          <div className="flex h-full items-stretch gap-6 overflow-x-auto sm:gap-8">
             {navLinks.map((link) => {
               const active =
                 location.pathname === link.to ||
@@ -234,7 +234,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 </Link>
               );
             })}
-          </nav>
+          </div>
 
           <div className="hidden items-center gap-2.5 font-mono text-[9px] tracking-[0.07em] text-subtle md:flex">
             <span className="mr-3 flex items-center gap-1.5 text-accent">
@@ -245,11 +245,15 @@ export function AppLayout({ children }: { children: ReactNode }) {
             <span>to navigate</span>
           </div>
         </div>
-      </div>
+      </nav>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-b border-line bg-surface px-5 py-4 md:hidden">
+        <div
+          role="region"
+          aria-label="Mobile account actions"
+          className="border-b border-line bg-surface px-5 py-4 md:hidden"
+        >
           {user && (
             <div className="mb-3 flex flex-col gap-2">
               <div className="font-mono text-[10px] text-dim">

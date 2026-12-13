@@ -19,12 +19,16 @@ export function PageLoader({ forceShow = false }: { forceShow?: boolean }) {
 
   return (
     <div
-      role="status"
-      aria-live="polite"
-      aria-label="Loading PledgeLock workspace"
+      role="region"
+      aria-label="Workspace loading"
       className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-canvas/90 backdrop-blur-md transition-opacity"
     >
-      <div className="relative w-[min(440px,calc(100%-32px))] border border-line-strong bg-surface p-6 shadow-2xl">
+      <div
+        role="status"
+        aria-live="polite"
+        aria-label="Loading PledgeLock workspace"
+        className="relative w-[min(440px,calc(100%-32px))] border border-line-strong bg-surface p-6 shadow-2xl"
+      >
         <div className="pointer-events-none absolute -top-px -left-px h-3 w-3 border-t border-l border-accent" />
         <div className="pointer-events-none absolute -right-px -bottom-px h-3 w-3 border-r border-b border-accent" />
 

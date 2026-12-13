@@ -14,10 +14,11 @@ function ScrollWord({
 }) {
   const start = (index / total) * 0.72;
   const end = Math.min(1, start + 0.28);
-  const opacity = useTransform(progress, [start, end], [0.25, 1]);
+  const opacity = useTransform(progress, [start, end], [0.68, 1]);
+  const y = useTransform(progress, [start, end], [4, 0]);
 
   return (
-    <motion.span style={{ opacity }} className="mr-[0.26em] inline-block">
+    <motion.span style={{ opacity, y }} className="mr-[0.26em] inline-block">
       {word}
     </motion.span>
   );

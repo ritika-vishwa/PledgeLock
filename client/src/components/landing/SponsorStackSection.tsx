@@ -16,6 +16,7 @@ import {
   GraphifyIcon,
   MongoDbIcon,
 } from '../shared/SponsorIcons';
+import { ScrollReveal } from './ScrollReveal';
 
 interface SponsorCardItem {
   num: string;
@@ -233,23 +234,25 @@ export function SponsorStackSection({ demoTarget }: { demoTarget: string }) {
       <div ref={containerRef} className="relative hidden lg:block lg:h-[220vh]">
         <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
           <div className="mx-auto w-[min(1380px,calc(100%-96px))]">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <div className="flex items-center gap-2.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-accent">
-                  <span className="h-px w-4 bg-accent" />
-                  POWERED BY · 5 INFRASTRUCTURE &amp; HACKODISHA SPONSORS
+            <ScrollReveal>
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div>
+                  <div className="flex items-center gap-2.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-accent">
+                    <span className="h-px w-4 bg-accent" />
+                    POWERED BY · 5 INFRASTRUCTURE &amp; HACKODISHA SPONSORS
+                  </div>
+                  <h2 className="mt-3 text-4xl font-semibold tracking-[-0.045em] text-ink">
+                    Production stack.{' '}
+                    <span className="text-accent">Built across five platforms.</span>
+                  </h2>
                 </div>
-                <h2 className="mt-3 text-4xl font-semibold tracking-[-0.045em] text-ink">
-                  Production stack.{' '}
-                  <span className="text-accent">Built across five platforms.</span>
-                </h2>
+                <span className="font-mono text-[10px] tracking-[0.08em] text-subtle">
+                  SCROLL TO SLIDE SPONSORS →
+                </span>
               </div>
-              <span className="font-mono text-[10px] tracking-[0.08em] text-subtle">
-                SCROLL TO SLIDE SPONSORS →
-              </span>
-            </div>
 
-            {typingReadoutBar}
+              {typingReadoutBar}
+            </ScrollReveal>
 
             {/* Live horizontal emerald scroll-progress line */}
             <div className="mt-4 h-[1.5px] w-full bg-line">
@@ -283,15 +286,17 @@ export function SponsorStackSection({ demoTarget }: { demoTarget: string }) {
         ref={mobileRef}
         className="mx-auto w-[min(1380px,calc(100%-40px))] py-14 lg:hidden"
       >
-        <div className="flex items-center gap-2.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-accent">
-          <span className="h-px w-4 bg-accent" />
-          POWERED BY · 5 SPONSORS
-        </div>
-        <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.045em] text-ink">
-          Production stack. <span className="text-accent">Built across five platforms.</span>
-        </h2>
+        <ScrollReveal>
+          <div className="flex items-center gap-2.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-accent">
+            <span className="h-px w-4 bg-accent" />
+            POWERED BY · 5 SPONSORS
+          </div>
+          <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.045em] text-ink">
+            Production stack. <span className="text-accent">Built across five platforms.</span>
+          </h2>
 
-        {typingReadoutBar}
+          {typingReadoutBar}
+        </ScrollReveal>
 
         <div className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4">
           {sponsors.map((item, idx) => (

@@ -12,6 +12,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { Button } from '../ui/button';
+import { ScrollReveal } from './ScrollReveal';
 
 const ARCH_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 const AUTO_CYCLE_MS = 5000;
@@ -267,7 +268,11 @@ export function MotionShowcaseSection({ demoTarget }: { demoTarget: string }) {
         className="grid grid-cols-1 gap-4 lg:grid-cols-12"
       >
         {/* Left 16:9 Demo Video Preview Container with live mini-simulations */}
-        <div className="relative border border-line-strong bg-surface lg:col-span-7">
+        <ScrollReveal
+          direction="left"
+          delay={0.04}
+          className="relative border border-line-strong bg-surface lg:col-span-7"
+        >
           <div className="pointer-events-none absolute -top-px -left-px h-3 w-3 border-t border-l border-accent" />
           <div className="pointer-events-none absolute -right-px -bottom-px h-3 w-3 border-r border-b border-accent" />
 
@@ -327,10 +332,14 @@ export function MotionShowcaseSection({ demoTarget }: { demoTarget: string }) {
               </Link>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* Right 4-Step Interactive Workflow Panel */}
-        <div className="grid grid-cols-1 divide-y divide-line border border-line bg-surface lg:col-span-5">
+        <ScrollReveal
+          direction="right"
+          delay={0.14}
+          className="grid grid-cols-1 divide-y divide-line border border-line bg-surface lg:col-span-5"
+        >
           {WORKFLOW_STEPS.map((item, idx) => {
             const Icon = item.icon;
             const isActive = idx === activeStepIdx;
@@ -387,7 +396,7 @@ export function MotionShowcaseSection({ demoTarget }: { demoTarget: string }) {
               </button>
             );
           })}
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );

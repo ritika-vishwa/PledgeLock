@@ -1,3 +1,5 @@
+import { ScrollReveal } from './ScrollReveal';
+
 interface RoadmapMilestone {
   version: string;
   tag: string;
@@ -55,7 +57,7 @@ export function AboutRoadmapSection() {
       className="mx-auto w-[min(1380px,calc(100%-40px))] py-16 lg:w-[min(1380px,calc(100%-96px))]"
     >
       {/* Top Block: About / Mission */}
-      <div className="mb-10 max-w-3xl">
+      <ScrollReveal className="mb-10 max-w-3xl">
         <div className="flex items-center gap-2.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-accent">
           <span className="h-px w-4 bg-accent" />
           ABOUT PLEDGELOCK
@@ -69,15 +71,19 @@ export function AboutRoadmapSection() {
           single-lien locks, signed canonical payloads, and portable cryptographic proof packs so
           credit moves safely in milliseconds.
         </p>
-      </div>
+      </ScrollReveal>
 
       {/* Bottom Block: 3-Column Horizontal Roadmap */}
       <div
         id="roadmap"
         className="grid grid-cols-1 divide-y divide-line border border-line bg-surface md:grid-cols-3 md:divide-x md:divide-y-0"
       >
-        {ROADMAP_STAGES.map((stage) => (
-          <div key={stage.version} className="flex flex-col justify-between gap-6 p-6 sm:p-8">
+        {ROADMAP_STAGES.map((stage, idx) => (
+          <ScrollReveal
+            key={stage.version}
+            delay={idx * 0.08}
+            className="flex flex-col justify-between gap-6 p-6 sm:p-8"
+          >
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-xs font-semibold text-ink">{stage.version}</span>
@@ -117,7 +123,7 @@ export function AboutRoadmapSection() {
                 </li>
               ))}
             </ul>
-          </div>
+          </ScrollReveal>
         ))}
       </div>
     </section>

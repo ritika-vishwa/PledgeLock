@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { ShieldAlert, ShieldCheck } from 'lucide-react';
+import { ScrollReveal } from './ScrollReveal';
 
 const ARCH_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -45,21 +46,23 @@ export function ThreatModelGrid() {
       aria-label="Security and Threat Model"
       className="mx-auto w-[min(1380px,calc(100%-40px))] py-16 lg:w-[min(1380px,calc(100%-96px))]"
     >
-      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <div className="flex items-center gap-2.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-accent">
-            <span className="h-px w-4 bg-accent" />
-            THREAT MODEL
+      <ScrollReveal>
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <div className="flex items-center gap-2.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-accent">
+              <span className="h-px w-4 bg-accent" />
+              THREAT MODEL
+            </div>
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em] text-ink">
+              Designed to. <span className="text-accent">Fail closed.</span>
+            </h2>
           </div>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em] text-ink">
-            Designed to. <span className="text-accent">Fail closed.</span>
-          </h2>
+          <p className="max-w-xs text-xs leading-[1.7] text-dim">
+            Every fraud vector maps to an explicit storage or cryptographic invariant that refuses to
+            degrade silently.
+          </p>
         </div>
-        <p className="max-w-xs text-xs leading-[1.7] text-dim">
-          Every fraud vector maps to an explicit storage or cryptographic invariant that refuses to
-          degrade silently.
-        </p>
-      </div>
+      </ScrollReveal>
 
       {/* Bordered 2x2 Matrix */}
       <div className="grid grid-cols-1 border border-line bg-surface md:grid-cols-2">
@@ -71,10 +74,10 @@ export function ThreatModelGrid() {
           return (
             <motion.div
               key={cell.vectorCode}
-              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.35, delay: idx * 0.06, ease: ARCH_EASE }}
+              initial={reducedMotion ? false : { opacity: 0, y: 38, scale: 0.96, filter: 'blur(4px)' }}
+              whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+              viewport={{ once: true, amount: 0.18, margin: '0px 0px -70px 0px' }}
+              transition={{ duration: 0.65, delay: idx * 0.1, ease: ARCH_EASE }}
               className={`flex flex-col justify-between gap-5 p-6 sm:p-8 ${bottomBorder} ${rightBorder}`}
             >
               <div>

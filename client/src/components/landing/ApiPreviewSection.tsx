@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, Copy, Terminal } from 'lucide-react';
 import { useTheme } from '../../lib/theme';
+import { ScrollReveal, ScrollScaleFrame } from './ScrollReveal';
 
 const ARCH_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -97,22 +98,25 @@ export function ApiPreviewSection() {
       aria-label="Developer API Integration Preview"
       className="mx-auto w-[min(1380px,calc(100%-40px))] py-16 lg:w-[min(1380px,calc(100%-96px))]"
     >
-      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <div className="flex items-center gap-2.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-accent">
-            <span className="h-px w-4 bg-accent" />
-            DEVELOPER EXPERIENCE
+      <ScrollReveal>
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <div className="flex items-center gap-2.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-accent">
+              <span className="h-px w-4 bg-accent" />
+              DEVELOPER EXPERIENCE
+            </div>
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em] text-ink">
+              Five lines. <span className="text-accent">To integrate.</span>
+            </h2>
           </div>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em] text-ink">
-            Five lines. <span className="text-accent">To integrate.</span>
-          </h2>
+          <p className="max-w-xs text-xs leading-[1.7] text-dim">
+            Drop atomic lien checks straight into loan origination systems—receive synchronous lock or
+            409 conflict telemetry.
+          </p>
         </div>
-        <p className="max-w-xs text-xs leading-[1.7] text-dim">
-          Drop atomic lien checks straight into loan origination systems—receive synchronous lock or
-          409 conflict telemetry.
-        </p>
-      </div>
+      </ScrollReveal>
 
+      <ScrollScaleFrame>
       {/* 2-Column Split Terminal */}
       <div className="grid grid-cols-1 divide-y divide-line border border-line bg-code text-ink lg:grid-cols-2 lg:divide-x lg:divide-y-0">
         {/* Left Column: Request */}
@@ -255,6 +259,7 @@ export function ApiPreviewSection() {
           </div>
         </div>
       </div>
+      </ScrollScaleFrame>
     </section>
   );
 }

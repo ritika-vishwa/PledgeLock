@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { BrandLogo } from '../shared/BrandLogo';
 import { Button } from '../ui/button';
+import { ScrollReveal } from './ScrollReveal';
 
 const ARCH_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -65,7 +66,7 @@ export function FooterSection({ demoTarget }: { demoTarget: string }) {
         <div className="mx-auto w-[min(1380px,calc(100%-40px))] lg:w-[min(1380px,calc(100%-96px))]">
           <div className="grid grid-cols-1 gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-12">
             {/* Brand + Status Pill */}
-            <div className="lg:col-span-5">
+            <ScrollReveal className="lg:col-span-5">
               <Link to="/" aria-label="PledgeLock home">
                 <BrandLogo />
               </Link>
@@ -77,10 +78,10 @@ export function FooterSection({ demoTarget }: { demoTarget: string }) {
                 <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" />
                 ALL SYSTEMS OPERATIONAL · 99.98%
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Product */}
-            <div className="lg:col-span-2">
+            <ScrollReveal delay={0.05} className="lg:col-span-2">
               <div className="font-mono text-[10px] font-semibold tracking-[0.12em] text-subtle uppercase">
                 Product
               </div>
@@ -106,10 +107,10 @@ export function FooterSection({ demoTarget }: { demoTarget: string }) {
                   </a>
                 </li>
               </ul>
-            </div>
+            </ScrollReveal>
 
             {/* Developers */}
-            <div className="lg:col-span-3">
+            <ScrollReveal delay={0.1} className="lg:col-span-3">
               <div className="font-mono text-[10px] font-semibold tracking-[0.12em] text-subtle uppercase">
                 Developers
               </div>
@@ -135,10 +136,10 @@ export function FooterSection({ demoTarget }: { demoTarget: string }) {
                   </a>
                 </li>
               </ul>
-            </div>
+            </ScrollReveal>
 
             {/* Project */}
-            <div className="lg:col-span-2">
+            <ScrollReveal delay={0.15} className="lg:col-span-2">
               <div className="font-mono text-[10px] font-semibold tracking-[0.12em] text-subtle uppercase">
                 Project
               </div>
@@ -174,7 +175,7 @@ export function FooterSection({ demoTarget }: { demoTarget: string }) {
                   </Link>
                 </li>
               </ul>
-            </div>
+            </ScrollReveal>
           </div>
 
           <div className="flex flex-col justify-between gap-4 border-t border-line pt-6 text-[10px] text-subtle sm:flex-row sm:items-center">

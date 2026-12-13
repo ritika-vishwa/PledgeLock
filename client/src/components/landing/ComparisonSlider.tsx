@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { GripVertical, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useTheme } from '../../lib/theme';
+import { ScrollReveal, ScrollScaleFrame } from './ScrollReveal';
 
 export function ComparisonSlider() {
   const { theme } = useTheme();
@@ -54,22 +55,25 @@ export function ComparisonSlider() {
       aria-label="Legacy Paper Silos vs PledgeLock Registry Comparison"
       className="mx-auto w-[min(1380px,calc(100%-40px))] py-16 lg:w-[min(1380px,calc(100%-96px))]"
     >
-      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <div className="flex items-center gap-2.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-accent">
-            <span className="h-px w-4 bg-accent" />
-            INTERACTIVE COMPARISON
+      <ScrollReveal>
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <div className="flex items-center gap-2.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-accent">
+              <span className="h-px w-4 bg-accent" />
+              INTERACTIVE COMPARISON
+            </div>
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em] text-ink">
+              Paper silos.{' '}
+              <span className="text-accent">Deterministic ledger.</span>
+            </h2>
           </div>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em] text-ink">
-            Paper silos.{' '}
-            <span className="text-accent">Deterministic ledger.</span>
-          </h2>
+          <p className="font-mono text-[10px] tracking-[0.06em] text-subtle uppercase">
+            DRAG DIVIDER HANDLE LEFT / RIGHT ({Math.round(position)}%)
+          </p>
         </div>
-        <p className="font-mono text-[10px] tracking-[0.06em] text-subtle uppercase">
-          DRAG DIVIDER HANDLE LEFT / RIGHT ({Math.round(position)}%)
-        </p>
-      </div>
+      </ScrollReveal>
 
+      <ScrollScaleFrame>
       <div
         ref={trackRef}
         onPointerDown={(e) => {
@@ -228,6 +232,7 @@ export function ComparisonSlider() {
           </button>
         </div>
       </div>
+      </ScrollScaleFrame>
     </section>
   );
 }

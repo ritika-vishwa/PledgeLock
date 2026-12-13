@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Plus } from 'lucide-react';
+import { ScrollReveal } from './ScrollReveal';
 
 const ARCH_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -53,27 +54,30 @@ export function FaqSection() {
       aria-label="Technical FAQ"
       className="mx-auto w-[min(1380px,calc(100%-40px))] py-16 lg:w-[min(1380px,calc(100%-96px))]"
     >
-      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <div className="flex items-center gap-2.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-accent">
-            <span className="h-px w-4 bg-accent" />
-            TECHNICAL FAQ
+      <ScrollReveal>
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <div className="flex items-center gap-2.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-accent">
+              <span className="h-px w-4 bg-accent" />
+              TECHNICAL FAQ
+            </div>
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em] text-ink">
+              Hard questions. <span className="text-accent">Direct answers.</span>
+            </h2>
           </div>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em] text-ink">
-            Hard questions. <span className="text-accent">Direct answers.</span>
-          </h2>
+          <p className="max-w-xs text-xs leading-[1.7] text-dim">
+            Architecture decisions, database concurrency guarantees, and air-gapped verification
+            details.
+          </p>
         </div>
-        <p className="max-w-xs text-xs leading-[1.7] text-dim">
-          Architecture decisions, database concurrency guarantees, and air-gapped verification
-          details.
-        </p>
-      </div>
+      </ScrollReveal>
 
       <div className="divide-y divide-line border-y border-line">
         {FAQ_ITEMS.map((item, idx) => {
           const isOpen = openId === item.id;
           return (
-            <div key={item.id} className="bg-transparent">
+            <ScrollReveal key={item.id} delay={idx * 0.05} y={14}>
+            <div className="bg-transparent">
               <button
                 type="button"
                 aria-expanded={isOpen}
@@ -113,6 +117,7 @@ export function FaqSection() {
                 )}
               </AnimatePresence>
             </div>
+            </ScrollReveal>
           );
         })}
       </div>

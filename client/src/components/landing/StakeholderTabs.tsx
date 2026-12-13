@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, FileCheck2, Landmark, ShieldCheck, Warehouse } from 'lucide-react';
+import { ScrollReveal, ScrollScaleFrame } from './ScrollReveal';
 
 const ARCH_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -108,22 +109,25 @@ export function StakeholderTabs() {
       aria-label="Stakeholder Workflows"
       className="mx-auto w-[min(1380px,calc(100%-40px))] py-16 lg:w-[min(1380px,calc(100%-96px))]"
     >
-      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <div className="flex items-center gap-2.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-accent">
-            <span className="h-px w-4 bg-accent" />
-            STAKEHOLDER WORKFLOWS
+      <ScrollReveal>
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <div className="flex items-center gap-2.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-accent">
+              <span className="h-px w-4 bg-accent" />
+              STAKEHOLDER WORKFLOWS
+            </div>
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em] text-ink">
+              Built for every side. <span className="text-accent">Of the receipt.</span>
+            </h2>
           </div>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em] text-ink">
-            Built for every side. <span className="text-accent">Of the receipt.</span>
-          </h2>
+          <p className="max-w-xs text-xs leading-[1.7] text-dim">
+            Shared deterministic proof across credit desks, physical godowns, and statutory audit
+            teams.
+          </p>
         </div>
-        <p className="max-w-xs text-xs leading-[1.7] text-dim">
-          Shared deterministic proof across credit desks, physical godowns, and statutory audit
-          teams.
-        </p>
-      </div>
+      </ScrollReveal>
 
+      <ScrollScaleFrame>
       {/* Interactive 3-Tab Switcher */}
       <div
         role="tablist"
@@ -238,6 +242,7 @@ export function StakeholderTabs() {
           </motion.div>
         </AnimatePresence>
       </div>
+      </ScrollScaleFrame>
     </section>
   );
 }

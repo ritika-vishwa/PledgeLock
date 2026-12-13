@@ -1,3 +1,5 @@
+import { ScrollReveal } from './ScrollReveal';
+
 interface TelemetryItem {
   text: string;
   tone: 'emerald' | 'crimson';
@@ -41,11 +43,13 @@ export function AuditMarquee() {
           'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
       }}
     >
-      <div className="marquee-track-left flex w-max gap-6">
-        {repeated.map((item, idx) => (
-          <MarqueePill key={`${idx}-${item.text}`} item={item} />
-        ))}
-      </div>
+      <ScrollReveal y={12} duration={0.45}>
+        <div className="marquee-track-left flex w-max gap-6">
+          {repeated.map((item, idx) => (
+            <MarqueePill key={`${idx}-${item.text}`} item={item} />
+          ))}
+        </div>
+      </ScrollReveal>
     </section>
   );
 }

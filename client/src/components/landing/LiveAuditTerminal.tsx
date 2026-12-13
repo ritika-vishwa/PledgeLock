@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, RotateCcw, Terminal } from 'lucide-react';
+import { ScrollReveal, ScrollScaleFrame } from './ScrollReveal';
 
 const COMMAND_TEXT = '$ pledgelock verify --receipt WR-1042 --strict';
 
@@ -98,22 +99,25 @@ export function LiveAuditTerminal() {
       aria-label="Live CLI Audit Verification"
       className="mx-auto w-[min(1380px,calc(100%-40px))] py-16 lg:w-[min(1380px,calc(100%-96px))]"
     >
-      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <div className="flex items-center gap-2.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-accent">
-            <span className="h-px w-4 bg-accent" />
-            INDEPENDENT CLI VERIFICATION
+      <ScrollReveal>
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <div className="flex items-center gap-2.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-accent">
+              <span className="h-px w-4 bg-accent" />
+              INDEPENDENT CLI VERIFICATION
+            </div>
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em] text-ink">
+              Trust mathematics<span className="text-accent">.</span> Not assurances.
+            </h2>
           </div>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.045em] text-ink">
-            Trust mathematics<span className="text-accent">.</span> Not assurances.
-          </h2>
+          <p className="max-w-sm text-xs leading-relaxed text-dim">
+            Every receipt bundle verifies offline against its canonical SHA-256 fingerprint and
+            MongoDB partial unique index lock state.
+          </p>
         </div>
-        <p className="max-w-sm text-xs leading-relaxed text-dim">
-          Every receipt bundle verifies offline against its canonical SHA-256 fingerprint and
-          MongoDB partial unique index lock state.
-        </p>
-      </div>
+      </ScrollReveal>
 
+      <ScrollScaleFrame>
       <motion.div
         initial={reducedMotion ? false : { opacity: 0, y: 14 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -185,6 +189,7 @@ export function LiveAuditTerminal() {
           )}
         </div>
       </motion.div>
+      </ScrollScaleFrame>
     </section>
   );
 }

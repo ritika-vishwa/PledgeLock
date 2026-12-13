@@ -430,7 +430,13 @@ export default function LandingPage() {
           <ArchitectureCardsGrid />
 
           {/* Mechanism Block — Business-first with 1-click schema reveal & /docs link */}
-          <div className="mt-6 border border-line bg-surface p-6">
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.45, ease: ARCH_EASE }}
+            className="mt-6 border border-line bg-surface p-6"
+          >
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
               <div className="max-w-xl">
                 <div className="font-mono text-[9px] tracking-[0.1em] text-accent">
@@ -463,7 +469,7 @@ export default function LandingPage() {
                 <CodeBlock language="typescript" code={UNIQUE_INDEX_CODE} sweepOnView />
               </div>
             )}
-          </div>
+          </motion.div>
         </section>
 
         {/* Bottom Emerald CTA */}

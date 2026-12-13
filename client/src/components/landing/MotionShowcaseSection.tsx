@@ -6,8 +6,10 @@ import {
   Check,
   Database,
   FileKey2,
+  Layers,
   LockKeyhole,
   PackageCheck,
+  Play,
   ShieldAlert,
   Terminal,
 } from 'lucide-react';
@@ -224,14 +226,15 @@ export function MotionShowcaseSection({ demoTarget }: { demoTarget: string }) {
   const reducedMotion = useReducedMotion();
   const [activeStepIdx, setActiveStepIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [viewMode, setViewMode] = useState<'video' | 'interactive'>('video');
 
   useEffect(() => {
-    if (paused || reducedMotion) return;
+    if (paused || reducedMotion || viewMode === 'video') return;
     const timer = window.setInterval(() => {
       setActiveStepIdx((prev) => (prev + 1) % WORKFLOW_STEPS.length);
     }, AUTO_CYCLE_MS);
     return () => window.clearInterval(timer);
-  }, [paused, reducedMotion]);
+  }, [paused, reducedMotion, viewMode]);
 
   const activeStep = WORKFLOW_STEPS[activeStepIdx];
 
@@ -276,26 +279,41 @@ export function MotionShowcaseSection({ demoTarget }: { demoTarget: string }) {
           <div className="pointer-events-none absolute -top-px -left-px h-3 w-3 border-t border-l border-accent" />
           <div className="pointer-events-none absolute -right-px -bottom-px h-3 w-3 border-r border-b border-accent" />
 
-          <div className="flex h-10 items-center justify-between border-b border-line px-4 font-mono text-[9px] text-subtle">
-            <span className="text-ink">
-              <span className="mr-1.5 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-              DEMO VIDEO CONTAINER · 16:9
-            </span>
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={activeStep.num}
-                initial={reducedMotion ? false : { opacity: 0, x: 4 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={reducedMotion ? undefined : { opacity: 0, x: -4 }}
-                transition={{ duration: 0.2, ease: ARCH_EASE }}
-                className="font-mono text-[9px] text-accent"
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2 font-mono text-[9px] text-subtle">
+            <div className="flex items-center gap-2 text-ink">
+              <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
+              <span>DEMO VIDEO CONTAINER · 16:9</span>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setViewMode('video')}
+                className={`inline-flex items-center gap-1 border px-2 py-1 font-mono text-[9px] font-semibold tracking-[0.06em] transition-colors ${
+                  viewMode === 'video'
+                    ? 'border-accent/60 bg-accent/15 text-accent'
+                    : 'border-line bg-panel text-dim hover:border-line-strong hover:text-ink'
+                }`}
               >
-                {activeStep.stageTag}
-              </motion.span>
-            </AnimatePresence>
+                <Play className="h-2.5 w-2.5" />
+                WATCH DEMO
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('interactive')}
+                className={`inline-flex items-center gap-1 border px-2 py-1 font-mono text-[9px] font-semibold tracking-[0.06em] transition-colors ${
+                  viewMode === 'interactive'
+                    ? 'border-accent/60 bg-accent/15 text-accent'
+                    : 'border-line bg-panel text-dim hover:border-line-strong hover:text-ink'
+                }`}
+              >
+                <Layers className="h-2.5 w-2.5" />
+                INTERACTIVE STEPS
+              </button>
+            </div>
           </div>
 
-          <div className="relative flex min-h-[340px] w-full flex-col justify-between overflow-hidden bg-code p-6 lg:aspect-video">
+          <div className="relative flex min-h-[340px] w-full flex-col justify-between overflow-hidden bg-code lg:aspect-video">
             <div
               className="pointer-events-none absolute inset-0 opacity-30"
               style={{
@@ -305,25 +323,50 @@ export function MotionShowcaseSection({ demoTarget }: { demoTarget: string }) {
               }}
             />
 
-            <div className="relative z-10 flex flex-1 items-center justify-center py-4">
+            <div className="relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-hidden">
               <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeStep.num}
-                  initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reducedMotion ? undefined : { opacity: 0, y: -10 }}
-                  transition={{ duration: 0.28, ease: ARCH_EASE }}
-                  className="flex w-full justify-center"
-                >
-                  <StageSimulation stepIdx={activeStepIdx} />
-                </motion.div>
+                {viewMode === 'video' ? (
+                  <motion.div
+                    key="demo-mp4"
+                    initial={reducedMotion ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={reducedMotion ? undefined : { opacity: 0 }}
+                    transition={{ duration: 0.25, ease: ARCH_EASE }}
+                    className="flex h-full w-full items-center justify-center bg-[#09090B]"
+                  >
+                    <video
+                      src="/pledgelock-demo.mp4"
+                      autoPlay={!reducedMotion}
+                      loop
+                      muted
+                      playsInline
+                      controls
+                      preload="metadata"
+                      aria-label="PledgeLock end-to-end walkthrough demo"
+                      className="h-full w-full object-contain"
+                    />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key={activeStep.num}
+                    initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reducedMotion ? undefined : { opacity: 0, y: -10 }}
+                    transition={{ duration: 0.28, ease: ARCH_EASE }}
+                    className="flex w-full justify-center p-6"
+                  >
+                    <StageSimulation stepIdx={activeStepIdx} />
+                  </motion.div>
+                )}
               </AnimatePresence>
             </div>
 
             {/* Pinned bottom CTA inside preview container */}
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface/95 px-5 py-3.5">
               <span className="font-mono text-[9px] tracking-[0.06em] text-subtle">
-                {paused ? 'PAUSED ON HOVER' : 'AUTO-CYCLING EVERY 5S'} · STEP 0{activeStepIdx + 1} / 04
+                {viewMode === 'video'
+                  ? 'RECORDED DEMO WALKTHROUGH · CLICK ANY STEP ON RIGHT FOR LIVE SIM'
+                  : `${paused ? 'PAUSED ON HOVER' : 'AUTO-CYCLING EVERY 5S'} · STEP 0${activeStepIdx + 1} / 04 · ${activeStep.stageTag}`}
               </span>
               <Link to={demoTarget}>
                 <Button size="sm">
@@ -342,16 +385,21 @@ export function MotionShowcaseSection({ demoTarget }: { demoTarget: string }) {
         >
           {WORKFLOW_STEPS.map((item, idx) => {
             const Icon = item.icon;
-            const isActive = idx === activeStepIdx;
+            const isActive = viewMode === 'interactive' && idx === activeStepIdx;
             return (
               <button
                 key={item.num}
                 type="button"
-                onClick={() => setActiveStepIdx(idx)}
+                onClick={() => {
+                  setActiveStepIdx(idx);
+                  setViewMode('interactive');
+                }}
                 className={`relative flex flex-col justify-center overflow-hidden p-5 text-left transition-all duration-300 ${
                   isActive
                     ? 'bg-accent/[0.06] opacity-100'
-                    : 'opacity-50 hover:bg-panel/40 hover:opacity-80'
+                    : viewMode === 'video'
+                      ? 'opacity-85 hover:bg-panel/40 hover:opacity-100'
+                      : 'opacity-50 hover:bg-panel/40 hover:opacity-80'
                 }`}
               >
                 {isActive && (

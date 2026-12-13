@@ -1,9 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { BrandLogo } from '../components/shared/BrandLogo';
+import { AppLayout } from '../components/shared/AppLayout';
 import { CodeBlock } from '../components/shared/CodeBlock';
-import { ThemeToggle } from '../components/shared/ThemeToggle';
-import { Button } from '../components/ui/button';
 import { cn } from '../lib/design';
 
 interface EndpointDoc {
@@ -128,25 +125,8 @@ export default function DocsPage() {
   const active = ENDPOINTS.find((e) => e.id === selectedId) ?? ENDPOINTS[0];
 
   return (
-    <div className="relative z-10 min-h-screen text-ink">
-      <header className="border-b border-line bg-canvas/90 backdrop-blur-md">
-        <div className="flex h-16 items-center justify-between px-5 lg:px-8">
-          <Link to="/" aria-label="PledgeLock home">
-            <BrandLogo showSub />
-          </Link>
-          <div className="flex items-center gap-3 text-xs font-semibold sm:gap-4">
-            <Link to="/verify" className="text-dim hover:text-ink">
-              Verify
-            </Link>
-            <ThemeToggle />
-            <Link to="/login">
-              <Button size="sm">Open Demo</Button>
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto grid w-[min(1380px,calc(100%-40px))] grid-cols-1 gap-6 py-10 lg:w-[min(1380px,calc(100%-96px))] lg:grid-cols-12">
+    <AppLayout>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <aside aria-label="API endpoints navigation" className="lg:col-span-4">
           <div className="sticky top-8 border border-line bg-surface p-4">
             <div className="mb-3 font-mono text-[9px] uppercase tracking-[0.09em] text-subtle">
@@ -180,7 +160,7 @@ export default function DocsPage() {
           </div>
         </aside>
 
-        <main className="space-y-5 lg:col-span-8">
+        <section aria-label="API endpoint specification" className="space-y-5 lg:col-span-8">
           <div className="border border-line bg-surface p-6">
             <div className="flex flex-wrap items-center gap-3">
               <span
@@ -250,8 +230,8 @@ export default function DocsPage() {
               ))}
             </div>
           </div>
-        </main>
+        </section>
       </div>
-    </div>
+    </AppLayout>
   );
 }

@@ -64,7 +64,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
           : []),
       ]
     : [
-        { to: '/verify', label: 'Verify' },
+        { to: '/', label: 'Overview' },
+        { to: '/verify', label: 'Public Verify' },
         { to: '/docs', label: 'API Docs' },
       ];
 
@@ -313,7 +314,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         open={resetModal}
         onClose={() => setResetModal(false)}
         title="Reset demo database?"
-        description="This runs the idempotent seed script and restores the 6 warehouse receipts, 4 pledges, and 2 flag events."
+        description="This runs the idempotent seed script and restores all 42 warehouse receipts, 26 pledges, and 10 flag events."
       >
         <div className="mt-4 flex justify-end gap-2.5">
           <Button variant="secondary" onClick={() => setResetModal(false)}>

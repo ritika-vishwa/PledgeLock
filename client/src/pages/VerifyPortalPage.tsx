@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
 import {
   CheckCircle2,
   Clock,
@@ -7,12 +6,11 @@ import {
   Search,
   ShieldAlert,
 } from 'lucide-react';
-import { BrandLogo } from '../components/shared/BrandLogo';
+import { AppLayout } from '../components/shared/AppLayout';
 import { CodeBlock } from '../components/shared/CodeBlock';
 import { ErrorBanner } from '../components/shared/ErrorBanner';
 import { HashDisplay } from '../components/shared/HashDisplay';
 import { StatusChip } from '../components/shared/StatusChip';
-import { ThemeToggle } from '../components/shared/ThemeToggle';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import { Input } from '../components/ui/input';
@@ -59,25 +57,8 @@ export default function VerifyPortalPage() {
   const apiSnippet = `GET /api/registry/check?fingerprint=${query.trim() || '<sha256-fingerprint>'}`;
 
   return (
-    <div className="relative z-10 min-h-screen text-ink">
-      <header className="border-b border-line bg-canvas/90 backdrop-blur-md">
-        <div className="flex h-16 items-center justify-between px-5 lg:px-8">
-          <Link to="/" aria-label="PledgeLock home">
-            <BrandLogo showSub />
-          </Link>
-          <div className="flex items-center gap-3 text-xs font-semibold sm:gap-4">
-            <Link to="/docs" className="text-dim hover:text-ink">
-              API Docs
-            </Link>
-            <ThemeToggle />
-            <Link to="/login">
-              <Button size="sm">Open Demo</Button>
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-2xl px-4 py-14">
+    <AppLayout>
+      <div className="mx-auto max-w-2xl py-4">
         <div className="mb-8 text-center">
           <div className="mb-3 inline-flex items-center gap-2 font-mono text-[10px] font-semibold tracking-[0.12em] text-accent">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" />
@@ -234,7 +215,7 @@ export default function VerifyPortalPage() {
             </CardContent>
           </Card>
         )}
-      </main>
-    </div>
+      </div>
+    </AppLayout>
   );
 }

@@ -14,7 +14,9 @@ import {
   X,
 } from 'lucide-react';
 import { generateIncidentBrief, submitPledge } from '../api/client';
+import { IncidentBriefPanel } from '../components/shared/IncidentBriefPanel';
 import { SectionLabel, Status } from '../components/TopBar';
+import type { IncidentBriefResponse } from '../types/api';
 import { computeGenesisHashClient } from '../utils/browserHash';
 import { formatINR, formatTimestamp, getRoleConfig, shortHash } from '../utils/format';
 import type { PledgeOutcome, RoleId, WarehouseReceipt } from '../types/pledge';
@@ -60,10 +62,7 @@ export default function PledgeTerminalPage({
   const [reviewOpen, setReviewOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [briefLoading, setBriefLoading] = useState(false);
-  const [incidentBrief, setIncidentBrief] = useState<{
-    brief: string;
-    source: 'featherless-ai' | 'deterministic-fallback';
-  } | null>(null);
+  const [incidentBrief, setIncidentBrief] = useState<IncidentBriefResponse | null>(null);
 
   // Sync form fields whenever selected receipt changes or demo is reset
   useEffect(() => {
@@ -223,21 +222,16 @@ export default function PledgeTerminalPage({
       </button>
 
       {incidentBrief && (
-        <div className="mt-3 border border-zinc-800 bg-zinc-950 p-3.5 text-left">
-          <div className="mb-2 flex items-center justify-between border-b border-zinc-800 pb-2">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
-              WDRA INCIDENT BRIEF
-            </span>
-            {incidentBrief.source === 'featherless-ai' && (
-              <span className="border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono text-[9px] text-emerald-400">
-                POWERED BY FEATHERLESS AI
-              </span>
-            )}
-          </div>
-          <div className="whitespace-pre-line font-mono text-xs leading-relaxed text-zinc-200">
-            {incidentBrief.brief}
-          </div>
-        </div>
+        <IncidentBriefPanel
+          result={incidentBrief}
+          heading="WDRA INCIDENT BRIEF"
+          fallback={{
+            incidentCode: typeof payload.code === 'string' ? payload.code : undefined,
+            actor:
+              typeof payload.actorName === 'string' ? payload.actorName : roleConfig.lenderName,
+            receiptId: selectedReceipt.receiptNumber,
+          }}
+        />
       )}
     </div>
   );

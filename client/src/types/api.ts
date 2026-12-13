@@ -151,7 +151,27 @@ export interface ChainHealthResponse {
   totalReceipts: number;
   verifiedCount: number;
   brokenCount: number;
+  blockedFlagsCount?: number;
   receipts: ChainHealthItem[];
+}
+
+export interface StructuredIncidentBrief {
+  incidentCode: string;
+  incidentType: string;
+  actor: string;
+  receiptId: string;
+  summary: string;
+  priorEncumbrance?: string;
+  expectedHash?: string;
+  submittedHash?: string;
+  recommendedAction: string;
+  timestampIST: string;
+}
+
+export interface IncidentBriefResponse {
+  brief: string;
+  structured?: StructuredIncidentBrief;
+  source: 'featherless-ai' | 'deterministic-fallback';
 }
 
 export interface ProofPackBundle {

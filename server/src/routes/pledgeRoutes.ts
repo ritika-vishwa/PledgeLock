@@ -631,10 +631,28 @@ interface IncidentBriefRequestBody {
     lenderOrgName?: string;
     loanAmountINR?: number;
     amount?: number;
+    pledgedAt?: string;
+    pledged_at?: string;
   } | null;
-  fieldDiff?: unknown;
+  fieldDiff?: {
+    expected_fingerprint?: string;
+    actual_fingerprint?: string;
+  } | null;
   detail?: Record<string, unknown>;
   timestamp?: string;
+}
+
+interface StructuredIncidentBrief {
+  incidentCode: string;
+  incidentType: string;
+  actor: string;
+  receiptId: string;
+  summary: string;
+  priorEncumbrance?: string;
+  expectedHash?: string;
+  submittedHash?: string;
+  recommendedAction: string;
+  timestampIST: string;
 }
 
 interface FeatherlessChatResponse {
@@ -645,12 +663,65 @@ interface FeatherlessChatResponse {
   }>;
 }
 
+function formatTimestampIST(iso?: string): string {
+  const parsed = iso ? new Date(iso) : new Date();
+  const d = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  const formatted = new Intl.DateTimeFormat('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'Asia/Kolkata',
+  }).format(d);
+  return `${formatted} IST`;
+}
+
+function cleanPlainText(input: string): string {
+  return input
+    .replace(/```[a-zA-Z]*\n?/g, '')
+    .replace(/```/g, '')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/^\s*\d+\.\s+/gm, '')
+    .replace(/\s+\n/g, '\n')
+    .trim();
+}
+
+function tryParseBriefJson(
+  raw: string,
+): Partial<Pick<StructuredIncidentBrief, 'incidentType' | 'summary' | 'recommendedAction'>> | null {
+  const trimmed = raw
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  const start = trimmed.indexOf('{');
+  const end = trimmed.lastIndexOf('}');
+  if (start === -1 || end <= start) return null;
+  try {
+    const parsed = JSON.parse(trimmed.slice(start, end + 1)) as Record<string, unknown>;
+    return {
+      incidentType:
+        typeof parsed.incidentType === 'string' ? cleanPlainText(parsed.incidentType) : undefined,
+      summary: typeof parsed.summary === 'string' ? cleanPlainText(parsed.summary) : undefined,
+      recommendedAction:
+        typeof parsed.recommendedAction === 'string'
+          ? cleanPlainText(parsed.recommendedAction)
+          : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
 router.post('/receipts/incident-brief', async (req, res) => {
   const body = (req.body ?? {}) as IncidentBriefRequestBody;
   const code = String(body.code ?? 'DOUBLE_PLEDGE_DETECTED');
   const receiptNumber = String(body.receiptNumber ?? body.detail?.receiptNumber ?? 'WR-UNKNOWN');
   const actorName = String(body.actorName ?? 'Requesting Lender');
-  const timestamp = String(body.timestamp ?? new Date().toISOString());
+  const timestampIST = formatTimestampIST(body.timestamp);
 
   const priorLender =
     body.existingPledge?.lenderName ??
@@ -662,32 +733,75 @@ router.post('/receipts/incident-brief', async (req, res) => {
     body.existingPledge?.amount ??
     (typeof body.detail?.amount === 'number' ? body.detail.amount : undefined);
 
-  const isDoublePledge = code === 'DOUBLE_PLEDGE_DETECTED';
+  const expectedHash =
+    typeof body.fieldDiff?.expected_fingerprint === 'string'
+      ? body.fieldDiff.expected_fingerprint
+      : typeof body.detail?.expected_fingerprint === 'string'
+        ? body.detail.expected_fingerprint
+        : undefined;
 
-  const fallbackBrief = [
-    `• Incident Type: ${
-      isDoublePledge
-        ? 'Attempted Double-Pledge (Blocked by MongoDB Partial Unique Index E11000)'
-        : 'Collateral Tampering (Blocked by SHA-256 Genesis Hash Mismatch)'
-    }`,
-    `• Asset & Actor: Receipt ${receiptNumber} flagged during submission by ${actorName} at ${timestamp}.`,
-    priorLender
-      ? `• Prior Encumbrance: Active lien already held by ${priorLender}${
-          typeof priorAmountRaw === 'number'
-            ? ` (₹${priorAmountRaw.toLocaleString('en-IN')})`
-            : ''
-        }.`
-      : '• Integrity Discrepancy: Submitted collateral fields diverged from the immutable warehouse genesis fingerprint.',
-    '• Recommended WDRA Action: Freeze depository account for review and retain the hash-linked CustodyEvent log as statutory audit evidence.',
-  ].join('\n');
+  const submittedHash =
+    typeof body.fieldDiff?.actual_fingerprint === 'string'
+      ? body.fieldDiff.actual_fingerprint
+      : typeof body.detail?.actual_fingerprint === 'string'
+        ? body.detail.actual_fingerprint
+        : undefined;
+
+  const isDoublePledge = code === 'DOUBLE_PLEDGE_DETECTED' || code === 'DOUBLE_PLEDGE_ATTEMPT';
+
+  const priorEncumbrance = priorLender
+    ? `${priorLender}${
+        typeof priorAmountRaw === 'number' ? ` (₹${priorAmountRaw.toLocaleString('en-IN')})` : ''
+      }`
+    : undefined;
+
+  const defaultSummary = isDoublePledge
+    ? `Collateral pledge submission on e-NWR ${receiptNumber} by ${actorName} was rejected atomically at ${timestampIST} by the MongoDB E11000 partial unique index because an active lien is already encumbered${priorEncumbrance ? ` by ${priorEncumbrance}` : ''}.`
+    : `Collateral pledge submission on e-NWR ${receiptNumber} by ${actorName} was blocked at ${timestampIST} because the recomputed SHA-256 payload digest diverged from the immutable warehouse genesis fingerprint.`;
+
+  const defaultRecommendedAction =
+    'Freeze the depository pledge workflow for WDRA compliance review and preserve the hash-linked CustodyEvent ledger as statutory audit evidence.';
+
+  const baseStructured: StructuredIncidentBrief = {
+    incidentCode: code,
+    incidentType: isDoublePledge
+      ? 'Attempted Double-Pledge (Blocked by MongoDB E11000 Partial Unique Index)'
+      : 'Collateral Payload Tampering (Blocked by SHA-256 Digest Mismatch)',
+    actor: actorName,
+    receiptId: receiptNumber,
+    summary: defaultSummary,
+    ...(priorEncumbrance ? { priorEncumbrance } : {}),
+    ...(expectedHash ? { expectedHash } : {}),
+    ...(submittedHash ? { submittedHash } : {}),
+    recommendedAction: defaultRecommendedAction,
+    timestampIST,
+  };
+
+  const buildTextBrief = (s: StructuredIncidentBrief) =>
+    [
+      `Incident Code: ${s.incidentCode}`,
+      `Incident Type: ${s.incidentType}`,
+      `Actor: ${s.actor}`,
+      `Receipt ID: ${s.receiptId}`,
+      `Timestamp: ${s.timestampIST}`,
+      `Summary: ${s.summary}`,
+      ...(s.priorEncumbrance ? [`Prior Encumbrance: ${s.priorEncumbrance}`] : []),
+      ...(s.expectedHash ? [`Expected Hash: ${s.expectedHash}`] : []),
+      ...(s.submittedHash ? [`Submitted Hash: ${s.submittedHash}`] : []),
+      `Recommended WDRA Action: ${s.recommendedAction}`,
+    ].join('\n');
 
   if (!process.env.FEATHERLESS_API_KEY) {
-    res.json({ brief: fallbackBrief, source: 'deterministic-fallback' });
+    res.json({
+      brief: buildTextBrief(baseStructured),
+      structured: baseStructured,
+      source: 'deterministic-fallback',
+    });
     return;
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5000);
+  const timeout = setTimeout(() => controller.abort(), 7000);
 
   try {
     const response = await fetch('https://api.featherless.ai/v1/chat/completions', {
@@ -699,16 +813,18 @@ router.post('/receipts/incident-brief', async (req, res) => {
       body: JSON.stringify({
         model: process.env.FEATHERLESS_MODEL || 'Qwen/Qwen2.5-7B-Instruct',
         temperature: 0.2,
-        max_tokens: 220,
+        max_tokens: 700,
         messages: [
           {
             role: 'system',
             content:
-              'You are a WDRA banking compliance officer. Write a crisp 4-bullet regulatory incident brief for a blocked warehouse receipt fraud attempt. Be factual, concise, and use INR formatting.',
+              'You are a WDRA banking compliance officer. Return ONLY valid JSON with keys "incidentType" (short plain label), "summary" (2-3 complete sentences in plain text without Markdown symbols like ** or backticks, using INR ₹ formatting and exact timestamp provided), and "recommendedAction" (1-2 complete sentences). Never truncate.',
           },
           {
             role: 'user',
-            content: `Generate an incident brief for this blocked event: ${JSON.stringify(body)}`,
+            content: `Generate a structured compliance brief for timestamp "${timestampIST}" from this blocked event: ${JSON.stringify(
+              { ...body, timestampIST },
+            )}`,
           },
         ],
       }),
@@ -722,12 +838,33 @@ router.post('/receipts/incident-brief', async (req, res) => {
     }
 
     const data = (await response.json()) as FeatherlessChatResponse;
-    const brief = data.choices?.[0]?.message?.content?.trim() || fallbackBrief;
+    const rawContent = data.choices?.[0]?.message?.content?.trim() ?? '';
+    const parsedJson = tryParseBriefJson(rawContent);
 
-    res.json({ brief, source: 'featherless-ai' });
+    const structured: StructuredIncidentBrief = parsedJson
+      ? {
+          ...baseStructured,
+          incidentType: parsedJson.incidentType || baseStructured.incidentType,
+          summary: parsedJson.summary || baseStructured.summary,
+          recommendedAction: parsedJson.recommendedAction || baseStructured.recommendedAction,
+        }
+      : {
+          ...baseStructured,
+          summary: rawContent ? cleanPlainText(rawContent) : baseStructured.summary,
+        };
+
+    res.json({
+      brief: buildTextBrief(structured),
+      structured,
+      source: 'featherless-ai',
+    });
   } catch {
     clearTimeout(timeout);
-    res.json({ brief: fallbackBrief, source: 'deterministic-fallback' });
+    res.json({
+      brief: buildTextBrief(baseStructured),
+      structured: baseStructured,
+      source: 'deterministic-fallback',
+    });
   }
 });
 

@@ -19,6 +19,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { AppLayout } from '../components/shared/AppLayout';
 import { EmptyState } from '../components/shared/EmptyState';
 import { ErrorBanner } from '../components/shared/ErrorBanner';
+import { IncidentBriefPanel } from '../components/shared/IncidentBriefPanel';
 import { PageHeader } from '../components/shared/PageHeader';
 import { ProofPackModal } from '../components/shared/ProofPackModal';
 import { StatusChip } from '../components/shared/StatusChip';
@@ -29,7 +30,7 @@ import { Modal } from '../components/ui/modal';
 import { Skeleton } from '../components/ui/skeleton';
 import { api, toApiError } from '../lib/api';
 import { cn, formatDateTime } from '../lib/design';
-import type { FlagEventRecord } from '../types/api';
+import type { FlagEventRecord, IncidentBriefResponse } from '../types/api';
 
 interface BenchmarkChart {
   id: string;
@@ -100,10 +101,7 @@ export default function AuditorConsolePage() {
   const [benchmarksOpen, setBenchmarksOpen] = useState(true);
   const [activeChart, setActiveChart] = useState<BenchmarkChart | null>(null);
   const [briefLoading, setBriefLoading] = useState(false);
-  const [briefResult, setBriefResult] = useState<{
-    brief: string;
-    source: 'featherless-ai' | 'deterministic-fallback';
-  } | null>(null);
+  const [briefResult, setBriefResult] = useState<IncidentBriefResponse | null>(null);
 
   const openFlagModal = (flag: FlagEventRecord) => {
     setBriefResult(null);
@@ -118,6 +116,10 @@ export default function AuditorConsolePage() {
       const detail = (selectedFlag.detail ?? {}) as Record<string, unknown>;
       const prior = (detail.priorPledge ?? {}) as Record<string, unknown>;
       const isDouble = selectedFlag.type === 'DOUBLE_PLEDGE_ATTEMPT';
+      const expectedFp =
+        typeof detail.expected_fingerprint === 'string' ? detail.expected_fingerprint : undefined;
+      const actualFp =
+        typeof detail.actual_fingerprint === 'string' ? detail.actual_fingerprint : undefined;
       const result = await api.generateIncidentBrief({
         code: isDouble ? 'DOUBLE_PLEDGE_DETECTED' : selectedFlag.type,
         receiptNumber: selectedFlag.receiptNumber,
@@ -132,6 +134,13 @@ export default function AuditorConsolePage() {
               pledged_at: typeof prior.pledged_at === 'string' ? prior.pledged_at : undefined,
             }
           : null,
+        fieldDiff:
+          expectedFp || actualFp
+            ? {
+                expected_fingerprint: expectedFp,
+                actual_fingerprint: actualFp,
+              }
+            : undefined,
         detail,
         timestamp: selectedFlag.timestamp,
       });
@@ -162,24 +171,26 @@ export default function AuditorConsolePage() {
   const health = healthQuery.data;
   const flags = flagsQuery.data?.flags ?? [];
   const brokenReceipts = health?.receipts.filter((r) => !r.healthy) ?? [];
+  const totalBlockedFlags = health?.blockedFlagsCount ?? flagsQuery.data?.total ?? flags.length;
 
   const flagChartData = [
     {
-      name: 'Double-Pledge',
+      name: 'Double-Pledge Attempt',
       value: flags.filter((f) => f.type === 'DOUBLE_PLEDGE_ATTEMPT').length,
       color: '#f43f5e',
     },
     {
-      name: 'Hash Mismatch',
+      name: 'Receipt Hash Mismatch',
       value: flags.filter((f) => f.type === 'RECEIPT_HASH_MISMATCH').length,
       color: '#f59e0b',
     },
     {
-      name: 'LTV Breach',
+      name: 'LTV Policy Breach',
       value: flags.filter((f) => f.type === 'LTV_POLICY_BREACH').length,
       color: '#10b981',
     },
   ].filter((d) => d.value > 0);
+  const totalChartFlags = flagChartData.reduce((sum, item) => sum + item.value, 0);
 
   return (
     <AppLayout>
@@ -207,7 +218,7 @@ export default function AuditorConsolePage() {
         <div className="mb-4 grid grid-cols-1 gap-3.5 lg:grid-cols-12">
           <Card
             className={cn(
-              'lg:col-span-8',
+              'lg:col-span-7',
               health.brokenCount === 0
                 ? 'border-accent/30 bg-accent/[0.06]'
                 : 'border-[#f43f5e]/40 bg-[#f43f5e]/[0.06]',
@@ -217,19 +228,20 @@ export default function AuditorConsolePage() {
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   {health.brokenCount === 0 ? (
-                    <CheckCircle2 className="h-7 w-7 text-accent" />
+                    <CheckCircle2 className="h-7 w-7 shrink-0 text-accent" />
                   ) : (
-                    <XCircle className="h-7 w-7 text-[#f43f5e]" />
+                    <XCircle className="h-7 w-7 shrink-0 text-[#f43f5e]" />
                   )}
                   <div>
                     <h2 className="text-xl font-semibold text-ink">
                       {health.brokenCount === 0
-                        ? `✓ All ${health.totalReceipts} receipts verified`
-                        : `✗ ${health.brokenCount} receipts have broken chains`}
+                        ? `All ${health.verifiedCount} active receipts verified`
+                        : `${health.brokenCount} of ${health.totalReceipts} receipts have broken chains`}
                     </h2>
                     <p className="mt-1 text-xs text-dim">
-                      Live verification of SHA-256 fingerprints, ed25519 signatures, and
-                      hash-linked custody blocks.
+                      {health.brokenCount === 0
+                        ? `SHA-256 fingerprints, ed25519 signatures, and hash-linked custody blocks intact · ${totalBlockedFlags} fraud ${totalBlockedFlags === 1 ? 'attempt' : 'attempts'} blocked and logged.`
+                        : `Broken custody links flagged below for statutory audit · ${totalBlockedFlags} fraud ${totalBlockedFlags === 1 ? 'attempt' : 'attempts'} logged.`}
                     </p>
                   </div>
                 </div>
@@ -257,42 +269,92 @@ export default function AuditorConsolePage() {
             </CardContent>
           </Card>
 
-          <Card className="lg:col-span-4">
-            <CardContent className="flex h-full flex-col justify-between p-5">
-              <div className="font-mono text-[9px] tracking-[0.07em] text-subtle uppercase">
-                FLAG BREAKDOWN
+          <Card className="lg:col-span-5">
+            <CardContent className="flex h-full flex-col justify-between gap-3 p-5">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[9px] tracking-[0.07em] text-subtle uppercase">
+                  FLAG BREAKDOWN
+                </span>
+                <span className="font-mono text-[9px] text-dim">
+                  {totalChartFlags} MATCHED
+                </span>
               </div>
               {flagChartData.length === 0 ? (
                 <div className="py-6 text-center text-xs text-dim">
                   No flag events in current filter
                 </div>
               ) : (
-                <div className="h-32">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={flagChartData}
-                        dataKey="value"
-                        nameKey="name"
-                        innerRadius={30}
-                        outerRadius={50}
-                        paddingAngle={3}
-                      >
-                        {flagChartData.map((entry) => (
-                          <Cell key={entry.name} fill={entry.color} />
-                        ))}
-                      </Pie>
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: 'var(--pl-panel)',
-                          borderColor: 'var(--pl-line)',
-                          borderRadius: '0px',
-                          color: 'var(--pl-ink)',
-                          fontSize: '11px',
-                        }}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
+                <div className="flex flex-col items-center gap-4 sm:flex-row">
+                  <div className="relative h-36 w-36 shrink-0">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={flagChartData}
+                          dataKey="value"
+                          nameKey="name"
+                          innerRadius={42}
+                          outerRadius={58}
+                          paddingAngle={3}
+                          stroke="none"
+                        >
+                          {flagChartData.map((entry) => (
+                            <Cell key={entry.name} fill={entry.color} />
+                          ))}
+                        </Pie>
+                        <Tooltip
+                          content={({ active, payload }) => {
+                            if (!active || !payload?.length) return null;
+                            const item = payload[0];
+                            const val = Number(item.value ?? 0);
+                            const pct =
+                              totalChartFlags > 0 ? Math.round((val / totalChartFlags) * 100) : 0;
+                            return (
+                              <div className="border border-line-strong bg-panel px-2.5 py-1.5 font-mono text-[11px] text-ink shadow-md">
+                                <div className="font-semibold text-ink">{String(item.name)}</div>
+                                <div className="mt-0.5 text-dim">
+                                  {val} {val === 1 ? 'event' : 'events'} · {pct}%
+                                </div>
+                              </div>
+                            );
+                          }}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="text-xl font-bold tracking-tight text-ink">
+                        {totalChartFlags}
+                      </span>
+                      <span className="font-mono text-[8px] font-semibold tracking-[0.12em] text-subtle uppercase">
+                        FLAGS
+                      </span>
+                    </div>
+                  </div>
+
+                  <ul className="w-full flex-1 space-y-2" aria-label="Flag category breakdown">
+                    {flagChartData.map((entry) => {
+                      const pct =
+                        totalChartFlags > 0 ? Math.round((entry.value / totalChartFlags) * 100) : 0;
+                      return (
+                        <li
+                          key={entry.name}
+                          className="flex items-center justify-between gap-2 border-b border-line pb-1.5 text-xs last:border-b-0 last:pb-0"
+                        >
+                          <span className="flex items-center gap-2 text-ink">
+                            <span
+                              aria-hidden="true"
+                              className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                              style={{ backgroundColor: entry.color }}
+                            />
+                            <span className="truncate">{entry.name}</span>
+                          </span>
+                          <span className="shrink-0 font-mono text-[11px] text-dim">
+                            <strong className="font-semibold text-ink">{entry.value}</strong>{' '}
+                            <span className="text-subtle">({pct}%)</span>
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
               )}
             </CardContent>
@@ -457,21 +519,19 @@ export default function AuditorConsolePage() {
               </div>
 
               {briefResult && (
-                <div className="border border-line bg-panel p-3.5">
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-semibold text-ink">
-                      STATUTORY AUDIT SUMMARY
-                    </span>
-                    <span className="border border-accent/40 bg-accent/10 px-2 py-0.5 font-mono text-[9px] font-semibold tracking-[0.08em] text-accent">
-                      {briefResult.source === 'featherless-ai'
-                        ? 'POWERED BY FEATHERLESS AI'
-                        : 'DETERMINISTIC FALLBACK'}
-                    </span>
-                  </div>
-                  <p className="whitespace-pre-line font-mono text-[11px] leading-relaxed text-dim">
-                    {briefResult.brief}
-                  </p>
-                </div>
+                <IncidentBriefPanel
+                  result={briefResult}
+                  heading="STATUTORY AUDIT SUMMARY"
+                  fallback={{
+                    incidentCode:
+                      selectedFlag.type === 'DOUBLE_PLEDGE_ATTEMPT'
+                        ? 'DOUBLE_PLEDGE_DETECTED'
+                        : selectedFlag.type,
+                    actor: selectedFlag.actorName,
+                    receiptId: selectedFlag.receiptNumber,
+                    timestamp: selectedFlag.timestamp,
+                  }}
+                />
               )}
             </div>
 

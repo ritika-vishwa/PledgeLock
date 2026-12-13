@@ -288,10 +288,10 @@ export const api = {
     return data;
   },
   generateIncidentBrief: async (payload: Record<string, unknown>) => {
-    const { data } = await http.post<{
-      brief: string;
-      source: 'featherless-ai' | 'deterministic-fallback';
-    }>('/receipts/incident-brief', payload);
+    const { data } = await http.post<import('../types/api').IncidentBriefResponse>(
+      '/receipts/incident-brief',
+      payload,
+    );
     return data;
   },
 };

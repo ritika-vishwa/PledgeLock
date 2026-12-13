@@ -114,8 +114,11 @@ export async function resetDemo(): Promise<{ status: string; receipts: number }>
 }
 
 export const generateIncidentBrief = async (payload: Record<string, unknown>) => {
-  const { data } = await api.post('/receipts/incident-brief', payload);
-  return data as { brief: string; source: 'featherless-ai' | 'deterministic-fallback' };
+  const { data } = await api.post<import('../types/api').IncidentBriefResponse>(
+    '/receipts/incident-brief',
+    payload,
+  );
+  return data;
 };
 
 export function errorMessage(error: unknown): string {

@@ -108,11 +108,15 @@ router.get('/audit/chain-health', requireAuth, async (_req, res, next) => {
       };
     });
 
-    const verifiedCount = results.filter((r) => r.healthy).length;
+    const [verifiedCount, blockedFlagsCount] = await Promise.all([
+      Promise.resolve(results.filter((r) => r.healthy).length),
+      FlagEvent.countDocuments(),
+    ]);
     res.json({
       totalReceipts: results.length,
       verifiedCount,
       brokenCount: results.length - verifiedCount,
+      blockedFlagsCount,
       receipts: results,
     });
   } catch (err) {

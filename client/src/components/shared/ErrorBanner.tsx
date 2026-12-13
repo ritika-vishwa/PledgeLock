@@ -1,14 +1,10 @@
 import { useEffect, useState } from 'react';
-import { FileText, Loader2, ShieldAlert, Sparkles } from 'lucide-react';
+import { FileText, Loader2, ShieldAlert } from 'lucide-react';
 import { api } from '../../lib/api';
 import { formatDateTime, formatINR } from '../../lib/design';
-import type { ApiErrorShape } from '../../types/api';
+import type { ApiErrorShape, IncidentBriefResponse } from '../../types/api';
 import { HashDisplay } from './HashDisplay';
-
-interface IncidentBriefState {
-  brief: string;
-  source: 'featherless-ai' | 'deterministic-fallback';
-}
+import { IncidentBriefPanel } from './IncidentBriefPanel';
 
 export function ErrorBanner({
   error,
@@ -23,7 +19,7 @@ export function ErrorBanner({
   onDismiss?: () => void;
 }) {
   const [briefLoading, setBriefLoading] = useState(false);
-  const [briefResult, setBriefResult] = useState<IncidentBriefState | null>(null);
+  const [briefResult, setBriefResult] = useState<IncidentBriefResponse | null>(null);
 
   useEffect(() => {
     setBriefResult(null);
@@ -171,26 +167,20 @@ export function ErrorBanner({
               </button>
 
               {briefResult && (
-                <div className="mt-3 border border-line-strong bg-code p-3.5">
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
-                    <span className="font-mono text-[9px] tracking-[0.08em] text-subtle uppercase">
-                      WDRA REGULATORY INCIDENT BRIEF
-                    </span>
-                    {briefResult.source === 'featherless-ai' ? (
-                      <span className="inline-flex items-center gap-1 border border-accent/40 bg-accent/10 px-2 py-0.5 font-mono text-[9px] font-semibold text-accent">
-                        <Sparkles className="h-2.5 w-2.5" />
-                        POWERED BY FEATHERLESS AI
-                      </span>
-                    ) : (
-                      <span className="border border-line bg-panel px-2 py-0.5 font-mono text-[9px] text-dim">
-                        DETERMINISTIC FALLBACK
-                      </span>
-                    )}
-                  </div>
-                  <div className="whitespace-pre-line font-mono text-xs leading-relaxed text-ink">
-                    {briefResult.brief}
-                  </div>
-                </div>
+                <IncidentBriefPanel
+                  result={briefResult}
+                  fallback={{
+                    incidentCode: error.code,
+                    actor: incidentContext?.actorName ?? 'Requesting Lender',
+                    receiptId: String(incidentContext?.receiptNumber ?? d.receiptNumber ?? 'UNKNOWN'),
+                    expectedHash: d.expected_fingerprint
+                      ? String(d.expected_fingerprint)
+                      : undefined,
+                    submittedHash: d.actual_fingerprint
+                      ? String(d.actual_fingerprint)
+                      : undefined,
+                  }}
+                />
               )}
             </div>
           )}

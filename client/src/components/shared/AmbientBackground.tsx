@@ -1,7 +1,12 @@
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { useLocation } from 'react-router-dom';
 import { useTheme } from '../../lib/theme';
 
+const AUTH_WORKSPACE_RE = /^\/(dashboard|receipts|pledges|warehouse|audit|settings)(\/|$)/;
+
 export function AmbientBackground() {
+  const { pathname } = useLocation();
+  const isAuthenticatedWorkspace = AUTH_WORKSPACE_RE.test(pathname);
   const { theme } = useTheme();
   const isLight = theme === 'light';
   const reducedMotion = useReducedMotion();
@@ -13,7 +18,11 @@ export function AmbientBackground() {
   const emblemOpacity = useTransform(
     scrollYProgress,
     [0, 0.35, 0.7, 1],
-    isLight ? [0.1, 0.16, 0.13, 0.1] : [0.14, 0.24, 0.19, 0.14]
+    isAuthenticatedWorkspace
+      ? [0.035, 0.04, 0.04, 0.035]
+      : isLight
+        ? [0.1, 0.16, 0.13, 0.1]
+        : [0.14, 0.24, 0.19, 0.14],
   );
 
   return (
@@ -25,29 +34,36 @@ export function AmbientBackground() {
         src={isLight ? '/pledgelock-hero-light.webp' : '/pledgelock-hero.webp'}
         alt=""
         className={`h-full w-full object-cover transition-all duration-300 ${
-          isLight ? 'opacity-55 mix-blend-multiply' : 'opacity-65 mix-blend-screen'
+          isAuthenticatedWorkspace
+            ? isLight
+              ? 'opacity-[0.04] mix-blend-multiply'
+              : 'opacity-[0.045] mix-blend-screen'
+            : isLight
+              ? 'opacity-55 mix-blend-multiply'
+              : 'opacity-65 mix-blend-screen'
         }`}
       />
 
-      {/* Scroll-linked centered architectural shield & lock emblem */}
-      <div
-        className="fixed inset-0 flex items-center justify-center"
-        style={{ perspective: '1000px' }}
-      >
-        <motion.div
-          style={
-            reducedMotion
-              ? { opacity: isLight ? 0.12 : 0.16 }
-              : {
-                  rotateY,
-                  rotateX,
-                  scale,
-                  opacity: emblemOpacity,
-                  transformStyle: 'preserve-3d',
-                }
-          }
-          className="will-change-transform"
+      {/* Scroll-linked centered architectural shield & lock emblem (public/landing only) */}
+      {!isAuthenticatedWorkspace && (
+        <div
+          className="fixed inset-0 flex items-center justify-center"
+          style={{ perspective: '1000px' }}
         >
+          <motion.div
+            style={
+              reducedMotion
+                ? { opacity: isLight ? 0.12 : 0.16 }
+                : {
+                    rotateY,
+                    rotateX,
+                    scale,
+                    opacity: emblemOpacity,
+                    transformStyle: 'preserve-3d',
+                  }
+            }
+            className="will-change-transform"
+          >
           <svg
             viewBox="0 0 280 320"
             className="h-[340px] w-[300px] sm:h-[420px] sm:w-[360px]"
@@ -100,7 +116,8 @@ export function AmbientBackground() {
             <line x1="140" y1="172" x2="140" y2="184" stroke="var(--pl-accent)" strokeWidth="1.25" />
           </svg>
         </motion.div>
-      </div>
+        </div>
+      )}
 
       <div
         className={`absolute inset-0 ${
